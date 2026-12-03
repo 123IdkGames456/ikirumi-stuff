@@ -1,5 +1,5 @@
 {
-  "version": 23,
+  "version": 24,
   "files": [],
   "sites": [
     "Natural-TTS",
@@ -9,6 +9,7 @@
     "GTA6-Map",
     "PointForge-3D",
     "RoomTrace-3D",
-    "sites/Prompt3D-AI"
+    "sites/Prompt3D-AI",
+    "10X-Arcade"
   ]
 }
