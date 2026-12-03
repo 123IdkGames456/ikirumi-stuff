@@ -13,7 +13,7 @@
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101114;color:#eee;font-family:"DM Sans",sans-serif}button,input{font:inherit}button{cursor:pointer}
 :root{--panel:#17191f;--panel2:#20232b;--line:#ffffff18;--muted:#a1a6b3;--accent:#e6a45b;--accent2:#e9bd83}
-.app{height:100dvh;display:grid;grid-template-rows:62px 1fr}.app.iframe-fullscreen{display:block}.app.iframe-fullscreen>.top,.app.iframe-fullscreen>.workspace{display:none}.app.iframe-fullscreen #mapHost{position:fixed;inset:0;width:100vw;height:100dvh;z-index:9999}.app.iframe-fullscreen #mapHost iframe{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;border:0!important}.top{z-index:20;display:flex;align-items:center;gap:14px;padding:0 18px;background:#14161b;border-bottom:1px solid var(--line)}
+.app{height:100dvh;display:grid;grid-template-rows:62px 1fr}.top{z-index:20;display:flex;align-items:center;gap:14px;padding:0 18px;background:#14161b;border-bottom:1px solid var(--line)}
 .brand{display:flex;align-items:center;gap:10px;min-width:170px;color:#fff;text-decoration:none;font:700 17px "Space Grotesk",sans-serif}.brand-mark{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:#e6a45b;color:#17130e;font-weight:700}.brand small{display:block;color:var(--muted);font:600 9px "DM Sans";letter-spacing:1.5px}
 .search{flex:1;max-width:580px;position:relative}.search input{width:100%;height:40px;padding:0 42px 0 40px;border:1px solid var(--line);border-radius:11px;background:#20232b;color:#fff;outline:none}.search input:focus{border-color:#e6a45b99}.search-icon{position:absolute;left:14px;top:10px;color:#a8acb7}.search-clear{position:absolute;right:8px;top:5px;width:30px;height:30px;border:0;background:transparent;color:#a8acb7;font-size:20px}
 .top-actions{display:flex;align-items:center;gap:8px;margin-left:auto}.top-btn,.map-btn{height:38px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:#20232b;color:#e9e9ed;font-size:12px;font-weight:600}.top-btn.active,.map-btn.active{border-color:#e6a45b80;background:#e6a45b18;color:#ffd9a8}
@@ -114,8 +114,7 @@ async function start(){
  fallback.src="https://map.gtadb.org/#VI";
  fallback.allow="fullscreen";
  fallback.referrerPolicy="strict-origin-when-cross-origin";
- fallback.style.cssText="position:fixed;inset:0;width:100vw;height:100dvh;border:0;background:#101114";
- document.querySelector(".app").classList.add("iframe-fullscreen");
+ fallback.style.cssText="position:absolute;inset:0;width:100%;height:100%;border:0;background:#101114";
  document.getElementById("mapHost").replaceChildren(fallback);
  els.loading.hidden=true;
  els.title.textContent="Community map";
