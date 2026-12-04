@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10131b"><title>Ikirumi 3D Forge</title>
+<style>
+:root{color-scheme:dark;--bg:#0d1017;--panel:#151b25;--panel2:#101620;--line:#293344;--text:#edf2fa;--muted:#93a0b3;--accent:#9db9ff;--green:#8de0b5}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#1b2540 0,transparent 42%),var(--bg);color:var(--text);font:14px/1.5 system-ui,Segoe UI,sans-serif}button,input,select{font:inherit}button{border:1px solid var(--line);background:#202a39;color:var(--text);border-radius:10px;padding:10px 13px;cursor:pointer}button:hover{border-color:#7998d5;background:#29364a}button:disabled{opacity:.45;cursor:not-allowed}.primary{background:#b8ccff;color:#101827;border-color:transparent;font-weight:800}.good{background:#a1e9c5;color:#102019;border-color:transparent;font-weight:800}.wrap{max-width:1500px;margin:auto;padding:18px}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:16px}.brand{display:flex;align-items:center;gap:12px}.mark{width:42px;height:42px;border-radius:13px;background:linear-gradient(140deg,#d9e5ff,#829fe7);color:#111a2b;display:grid;place-items:center;font-weight:950;font-size:22px}.brand h1{font-size:19px;line-height:1.15;margin:0}.brand p{font-size:11px;color:var(--muted);margin:4px 0 0}.tag{border:1px solid #385344;color:var(--green);padding:7px 11px;border-radius:30px;font-size:11px}.layout{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:14px}.panel{background:linear-gradient(145deg,#18202c,#121822);border:1px solid var(--line);border-radius:16px;overflow:hidden}.head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 15px;border-bottom:1px solid var(--line)}.head strong{font-size:13px}.muted{color:var(--muted)}.stage{height:min(72vh,780px);min-height:440px;position:relative;background:radial-gradient(ellipse at 50% 40%,#1a293d,#090d14 75%);touch-action:none}.stage canvas{display:block;width:100%;height:100%}.hint{position:absolute;left:13px;bottom:12px;padding:7px 10px;border-radius:9px;background:#080d16b8;border:1px solid #ffffff1a;color:#aab7ca;font-size:11px;pointer-events:none}.stage-tools{position:absolute;top:12px;right:12px;display:flex;gap:7px}.stage-tools button{background:#111a27c9;backdrop-filter:blur(8px);font-size:11px}.controls{display:flex;flex-wrap:wrap;gap:8px;padding:12px;border-top:1px solid var(--line)}.controls button{flex:1;min-width:110px}.side{display:flex;flex-direction:column;gap:12px}.section{padding:14px}.section h2{font-size:13px;margin:0 0 12px}.field{display:grid;gap:6px;margin:12px 0}.field label{display:flex;justify-content:space-between;gap:10px;color:#c4cede;font-size:12px}.field output{color:var(--accent);font-variant-numeric:tabular-nums}.field input,.field select{width:100%;accent-color:#a9c2ff}.field select{padding:10px;border:1px solid var(--line);border-radius:9px;background:#101722;color:var(--text)}input[type=range]{margin:3px 0}.row{display:flex;gap:8px}.row>*{flex:1;min-width:0}.swatches{display:flex;gap:8px;flex-wrap:wrap}.swatch{width:28px;height:28px;padding:0;border:2px solid #ffffff30;border-radius:50%}.swatch.active{outline:2px solid white;outline-offset:2px}.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.actions button{font-size:12px}.note{padding:10px;border:1px solid #33465d;background:#101a28;border-radius:10px;color:#aebdd1;font-size:11px;line-height:1.55}.note b{color:#e7edf7}.footer{padding:16px 4px;color:#748197;font-size:11px;text-align:center}.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#e5edff;color:#101827;padding:10px 15px;border-radius:10px;display:none;z-index:9}.toast.show{display:block}
+@media(max-width:900px){.wrap{padding:12px}.layout{grid-template-columns:1fr}.stage{height:58vh;min-height:350px}.side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.side .section:first-child{grid-column:1/-1}}
+@media(max-width:560px){.top{align-items:flex-start}.tag{font-size:9px}.brand h1{font-size:17px}.stage{height:48vh;min-height:300px}.side{display:flex}.controls button{min-width:calc(50% - 8px)}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<main class="wrap">
+<header class="top"><div class="brand"><div class="mark">3F</div><div><h1>Ikirumi 3D Forge</h1><p>Describe it. Generate it. Make it yours.</p></div></div><span class="tag">FREE · PROCEDURAL · NO CREDITS</span></header>
+<div class="layout">
+<section class="panel">
+<div class="head"><strong>3D WORKSPACE</strong><span class="muted" id="status">Ready to forge</span></div>
+<div class="stage" id="stage"><div class="stage-tools"><button id="resetView">Reset view</button><button id="gridToggle">Hide grid</button></div><div class="hint">Drag to rotate · Scroll / pinch to zoom · Right-drag to pan</div></div>
+<div class="controls"><button id="randomize" class="primary">✦ Generate variation</button><button id="exportGlb" class="good">↓ Export GLB</button><button id="exportObj">Export OBJ</button><button id="saveJson">Save settings</button></div>
+</section>
+<aside class="side">
+<section class="panel section"><h2>01 · Choose a model</h2>
+<div class="field"><label for="modelType">Model type</label><select id="modelType"><option value="car">Sports car</option><option value="robot">Robot</option><option value="building">Building</option><option value="spaceship">Spaceship</option><option value="tree">Tree</option><option value="crate">Sci-fi crate</option><option value="sword">Fantasy sword</option></select></div>
+<div class="field"><label for="modelName">Name your model</label><input id="modelName" value="My Model" maxlength="40" style="width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;background:#101722;color:var(--text)"></div>
+<button id="generate" class="primary" style="width:100%">Generate model</button>
+</section>
+<section class="panel section"><h2>02 · Customize</h2>
+<div class="field"><label for="scale">Overall size <output id="scaleVal">1.0</output></label><input id="scale" type="range" min=".5" max="2.5" value="1" step=".1"></div>
+<div class="field"><label for="detail">Detail level <output id="detailVal">3</output></label><input id="detail" type="range" min="1" max="5" value="3" step="1"></div>
+<div class="field"><label for="width">Width <output id="widthVal">1.0</output></label><input id="width" type="range" min=".5" max="2" value="1" step=".1"></div>
+<div class="field"><label for="height">Height <output id="heightVal">1.0</output></label><input id="height" type="range" min=".5" max="2" value="1" step=".1"></div>
+<div class="field"><label>Primary material colour</label><div class="swatches" id="swatches"></div></div>
+</section>
+<section class="panel section"><h2>03 · Export</h2><div class="actions"><button id="exportGlb2">Download GLB</button><button id="exportObj2">Download OBJ</button><button id="saveJson2">Save settings JSON</button><button id="screenshot">Save preview PNG</button></div><p class="note" style="margin-top:12px"><b>Unity tip:</b> Import the GLB file into your Unity project's Assets folder. This tool builds models from editable geometric parts, not AI-generated sculpting.</p></section>
+<section class="panel section"><h2>How it works</h2><p class="note">Everything is generated in your browser using procedural geometry. There are no accounts, tokens, paid APIs or generation quotas. The browser needs an internet connection to load the 3D engine library; model generation itself runs on your device.</p></section>
+</aside>
+</div>
+<footer class="footer">IKIRUMI 3D FORGE · Made for creating game assets · Generation is unlimited</footer>
+</main><div class="toast" id="toast"></div>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {GLTFExporter} from 'three/addons/exporters/GLTFExporter.js';
+import {OBJExporter} from 'three/addons/exporters/OBJExporter.js';
+const $=id=>document.getElementById(id);
+const colors=['#8fb6ff','#e65c65','#e7b65f','#7bd6b2','#b58aff','#d9e1eb','#333c50','#f08c54'];
+let chosen=colors[0],root=null,showGrid=true,seed=1;
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x0a0f18);
+const camera=new THREE.PerspectiveCamera(42,1,.1,500);camera.position.set(5,4,7);
+const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;$('stage').appendChild(renderer.domElement);
+const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.target.set(0,1,0);
+scene.add(new THREE.HemisphereLight(0xdce9ff,0x30384a,2.1));const key=new THREE.DirectionalLight(0xffffff,3);key.position.set(5,9,6);key.castShadow=true;scene.add(key);const fill=new THREE.DirectionalLight(0x8aaeff,1.2);fill.position.set(-6,3,-5);scene.add(fill);
+const grid=new THREE.GridHelper(16,32,0x40506b,0x263244);grid.position.y=-.02;scene.add(grid);
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(200,200),new THREE.ShadowMaterial({opacity:.18}));floor.rotation.x=-Math.PI/2;floor.position.y=-.025;floor.receiveShadow=true;scene.add(floor);
+function resize(){const r=$('stage').getBoundingClientRect();camera.aspect=r.width/r.height;camera.updateProjectionMatrix();renderer.setSize(r.width,r.height)}
+window.addEventListener('resize',resize);resize();
+function material(color=chosen,metal=.25,rough=.55){return new THREE.MeshStandardMaterial({color,metalness:metal,roughness:rough})}
+function part(parent,geo,pos,mat=material(),rot=[0,0,0]){const m=new THREE.Mesh(geo,mat);m.position.set(...pos);m.rotation.set(...rot);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
+function box(parent,pos,size,mat=material(),rot){return part(parent,new THREE.BoxGeometry(...size),pos,mat,rot||[0,0,0])}
+function cyl(parent,pos,r1,r2,h,mat=material(),segments=12,rot=[0,0,0]){return part(parent,new THREE.CylinderGeometry(r1,r2,h,segments),pos,mat,rot)}
+function sphere(parent,pos,scale,mat=material()){const m=part(parent,new THREE.SphereGeometry(1,16,12),pos,mat);m.scale.set(...scale);return m}
+function cone(parent,pos,r,h,mat=material(),segments=8,rot=[0,0,0]){return part(parent,new THREE.ConeGeometry(r,h,segments),pos,mat,rot)}
+function torus(parent,pos,r,t,mat=material(),rot=[Math.PI/2,0,0]){return part(parent,new THREE.TorusGeometry(r,t,8,24),pos,mat,rot)}
+function group(){return new THREE.Group()}
+function buildCar(g,d,w,h){
+ const body=material(chosen,.55,.32),glass=material('#17283b',.7,.18),dark=material('#151a22',.25,.45),glow=material('#dff4ff',.2,.2),rubber=material('#080b10',.05,.85);
+ box(g,[0,.55,0],[2.5*w,.55*d,4.4*d],body);
+ box(g,[0,.98*d,.25*d],[1.65*w,.75*d,2.15*d],glass);
+ box(g,[0,.78*d,-1.35*d],[2.35*w,.18*d,.35*d],body);
+ for(const x of [-1,1])for(const z of [-1,1]){cyl(g,[x*1.23*w,.43,z*1.35*d],.48,.48,.28,rubber,20,[0,0,Math.PI/2]);cyl(g,[x*1.235*w,.43,z*1.35*d],.25,.25,.29,material('#aebbd0',.8,.25),16,[0,0,Math.PI/2]);}
+ for(const x of [-.82,.82]){box(g,[x*w,.65,2.22*d],[.42,.16,.08],glow);box(g,[x*w,.65,-2.22*d],[.42,.16,.08],material('#ff334c',.2,.25))}
+ if(d>=3){box(g,[0,.92,-1.9*d],[2.3*w,.08,.16],dark);for(const x of [-.7,.7])box(g,[x*w,.25,0],[.08,.16,2.4*d],dark)}
+}
+function buildRobot(g,d,w,h){
+ const armor=material(chosen,.5,.4),joint=material('#252f40',.65,.35),eye=material('#8df3ff',.35,.2);
+ box(g,[0,1.6*h,0],[1.15*w,.95*h,.65],armor);box(g,[0,2.35*h,0],[.78*w,.62*h,.62],armor);box(g,[0,2.38*h,.32],[.42*w,.14,.08],eye);
+ cyl(g,[0,1.02*h,0],.32,.36,.3,joint,10);
+ for(const x of [-1,1]){box(g,[x*.78*w,1.58*h,0],[.34,.72*h,.42],armor);sphere(g,[x*.78*w,1.18*h,0],[.22,.22,.22],joint);box(g,[x*.78*w,.7*h,0],[.3,.72*h,.34],armor);box(g,[x*.78*w,.25*h,.1],[.48,.2,.62],joint)}
+ for(const x of [-1,1]){box(g,[x*.32*w,2.05*h,0],[.16,.35,.16],joint);if(d>2)cyl(g,[x*.32*w,2.45*h,0],.12,.12,.22,armor,8)}
+ if(d>=4){for(let i=0;i<3;i++)box(g,[0,1.25*h-i*.23,.34],[.38,.08,.06],material('#f5c76b',.5,.3))}
+}
+function buildBuilding(g,d,w,h){
+ const wall=material(chosen,.12,.85),trim=material('#27374c',.55,.5),window=material('#8ad8f0',.45,.22);
+ const floors=2+d;for(let i=0;i<floors;i++){const y=.5+i*.85*h;box(g,[0,y,0],[3*w,.8*h,2.5],wall);box(g,[0,y+.42*h,0],[3.12*w,.08,2.62],trim);for(let x of [-1,0,1])for(let z of [-1,1])box(g,[x*.88*w,y,z*1.255],[.42,.43,.035],window)}
+ box(g,[0,floors*.85*h+.35,0],[3.3*w,.18,2.8],trim);
+ if(d>=3){for(let x of [-1,1])box(g,[x*1.1*w,floors*.85*h+.9,0],[.18,.9, .18],trim);box(g,[0,floors*.85*h+1.35,0],[2.3*w,.12,1.9],wall)}
+ if(d>=4)for(let x=-1.2;x<=1.2;x+=.4)box(g,[x*w,.2,1.28],[.07,.4,.05],trim);
+}
+function buildShip(g,d,w,h){
+ const hull=material(chosen,.65,.28),glass=material('#74dfff',.7,.16),dark=material('#202b3b',.45,.4),engine=material('#ff9b58',.3,.25);
+ cone(g,[0,.55,0],1.05*w,3.7*h,hull,8,[Math.PI/2,0,0]);box(g,[0,.65,.25],[1.1*w,.5*h,1.65*h],hull);
+ sphere(g,[0,.85*h,.55*h],[.45*w,.24*h,.5*h],glass);
+ for(const x of [-1,1]){box(g,[x*1.05*w,.35,-.25],[.85*w,.12,1.5*h],dark);cone(g,[x*1.1*w,.4,-.95*h],.35,.9*h,hull,6);cyl(g,[x*.45*w,.5,-1.8*h],.23,.28,.55,engine,12);sphere(g,[x*.45*w,.5,-2.1*h],[.16,.16,.16],material('#ff6b38',.2,.2))}
+ if(d>=3)for(let i=0;i<5;i++)sphere(g,[(i-2)*.18*w,.72*h,.15],[.045,.045,.045],glass);
+}
+function buildTree(g,d,w,h){
+ const bark=material('#765037',.05,.9),leaf=material(chosen,.08,.8);
+ cyl(g,[0,.9*h,0],.18*w,.25*w,1.8*h,bark,8);
+ const layers=d+1;for(let i=0;i<layers;i++){const y=1.25*h+i*.48*h;cone(g,[0,y,0],(1.05-i*.11)*w,1.4*h,leaf,Math.max(5,8+d));}
+}
+function buildCrate(g,d,w,h){
+ const shell=material(chosen,.55,.45),edge=material('#29384d',.7,.32),light=material('#7ff0d1',.35,.2);
+ box(g,[0,.75*h,0],[2*w,1.5*h,2],shell);
+ for(let x of [-1,1])for(let z of [-1,1])box(g,[x*.94*w,.75*h,z*.94],[.13,.1+1.5*h,.13],edge);
+ for(let i=0;i<d+1;i++){box(g,[0,.25*h+i*.3*h,1.02],[1.8*w,.07,.05],edge);box(g,[0,.25*h+i*.3*h,-1.02],[1.8*w,.07,.05],edge)}
+ box(g,[0,.75*h,1.04],[.45,.45,.08],light);
+}
+function buildSword(g,d,w,h){
+ const metal=material(chosen,.8,.22),grip=material('#563b2e',.1,.85),gold=material('#d5ad58',.7,.3);
+ box(g,[0,1.45*h,0],[.22*w,2.2*h,.12],metal);
+ cone(g,[0,2.75*h,0],.16*w,.48*h,metal,4);
+ box(g,[0,.35*h,0],[.95*w,.16*h,.24],gold);
+ box(g,[0,-.35*h,0],[.28*w,.9*h,.25],grip);
+ sphere(g,[0,-.9*h,0],[.24,.24,.24],gold);
+ if(d>=3)box(g,[0,1.45*h,.08],[.045,1.7*h,.025],material('#e8f5ff',.8,.15));
+}
+function generate(){
+ if(root){scene.remove(root);root.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose()})}
+ root=group();root.name=($('modelName').value.trim()||'Generated Model').replace(/[^a-z0-9 _-]/gi,'');const type=$('modelType').value,d=+$('detail').value,w=+$('width').value,h=+$('height').value,s=+$('scale').value;
+ const scaleGroup=group();root.add(scaleGroup);
+ if(type==='car')buildCar(scaleGroup,d,w,h);if(type==='robot')buildRobot(scaleGroup,d,w,h);if(type==='building')buildBuilding(scaleGroup,d,w,h);if(type==='spaceship')buildShip(scaleGroup,d,w,h);if(type==='tree')buildTree(scaleGroup,d,w,h);if(type==='crate')buildCrate(scaleGroup,d,w,h);if(type==='sword')buildSword(scaleGroup,d,w,h);
+ root.scale.setScalar(s);root.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});scene.add(root);fit();$('status').textContent='Generated '+root.name;return root;
+}
+function fit(){if(!root)return;const b=new THREE.Box3().setFromObject(root),size=b.getSize(new THREE.Vector3()),center=b.getCenter(new THREE.Vector3()),max=Math.max(size.x,size.y,size.z,1);controls.target.copy(center);camera.position.copy(center).add(new THREE.Vector3(max*1.5,max*1.05,max*1.8));camera.near=max/100;camera.far=max*100;camera.updateProjectionMatrix();controls.update()}
+function animate(){requestAnimationFrame(animate);controls.update();renderer.render(scene,camera)}animate();
+function download(blob,name){const a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}
+function exportGlb(){if(!root)return;const button=$('exportGlb');button.disabled=true;$('status').textContent='Exporting GLB…';new GLTFExporter().parse(root,result=>{download(new Blob([result],{type:'model/gltf-binary'}),(root.name||'model')+'.glb');$('status').textContent='GLB exported';button.disabled=false},err=>{console.error(err);$('status').textContent='Export failed';button.disabled=false},{binary:true})}
+function exportObj(){if(!root)return;const data=new OBJExporter().parse(root);download(new Blob([data],{type:'text/plain'}),(root.name||'model')+'.obj');$('status').textContent='OBJ exported'}
+function saveSettings(){const data={name:root?.name||'My Model',type:$('modelType').value,scale:+$('scale').value,detail:+$('detail').value,width:+$('width').value,height:+$('height').value,color:chosen,seed};download(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),(root?.name||'model')+'.json')}
+function toast(t){$('toast').textContent=t;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2200)}
+$('swatches').innerHTML=colors.map((c,i)=>'<button class="swatch '+(!i?'active':'')+'" type="button" style="background:'+c+'" data-color="'+c+'" aria-label="Colour '+(i+1)+'"></button>').join('');
+$('swatches').addEventListener('click',e=>{const b=e.target.closest('[data-color]');if(!b)return;chosen=b.dataset.color;document.querySelectorAll('.swatch').forEach(x=>x.classList.toggle('active',x===b));generate()});
+for(const id of ['scale','detail','width','height'])$(id).addEventListener('input',()=>{$(id+'Val').textContent=$(id).value;generate()});
+$('generate').onclick=generate;$('randomize').onclick=()=>{seed++;$('width').value=(.7+Math.random()*1.2).toFixed(1);$('height').value=(.7+Math.random()*1.2).toFixed(1);$('scale').value=(.8+Math.random()*1.1).toFixed(1);$('detail').value=1+Math.floor(Math.random()*5);chosen=colors[Math.floor(Math.random()*colors.length)];document.querySelectorAll('.swatch').forEach(b=>b.classList.toggle('active',b.dataset.color===chosen));for(const id of ['scale','detail','width','height'])$(id+'Val').textContent=$(id).value;generate()};
+$('modelType').onchange=generate;$('exportGlb').onclick=$('exportGlb2').onclick=exportGlb;$('exportObj').onclick=$('exportObj2').onclick=exportObj;$('saveJson').onclick=$('saveJson2').onclick=saveSettings;$('resetView').onclick=fit;$('gridToggle').onclick=()=>{showGrid=!showGrid;grid.visible=showGrid;$('gridToggle').textContent=showGrid?'Hide grid':'Show grid'};$('screenshot').onclick=()=>{renderer.render(scene,camera);renderer.domElement.toBlob(b=>download(b,'3d-forge-preview.png'))};
+generate();
+</script>
+</body></html>
