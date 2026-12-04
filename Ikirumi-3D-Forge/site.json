@@ -1,8 +1,15 @@
 {
   "name": "Ikirumi 3D Forge",
-  "description": "An unlimited offline procedural 3D model maker. Generate customizable cars, robots, buildings, spaceships, trees, crates and swords, then export GLB or OBJ for Unity.",
+  "description": "A free, unlimited procedural 3D model maker that runs in your browser. Generate customizable cars, robots, buildings, spaceships, trees, crates and swords, then export GLB or OBJ for Unity.",
   "category": "Tools",
   "icon": "🧊",
-  "tags": ["3D", "Procedural", "Model Maker", "Unity", "GLB", "OBJ"],
+  "tags": [
+    "3D",
+    "Procedural",
+    "Model Maker",
+    "Unity",
+    "GLB",
+    "OBJ"
+  ],
   "image": ""
 }
