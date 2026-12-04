@@ -1,5 +1,5 @@
 {
-  "version": 25,
+  "version": 26,
   "files": [],
   "sites": [
     "Natural-TTS",
@@ -11,6 +11,7 @@
     "RoomTrace-3D",
     "sites/Prompt3D-AI",
     "10X-Arcade",
-    "Ikirumi-3D-Forge"
+    "Ikirumi-3D-Forge",
+    "SymbolCodec"
   ]
 }
