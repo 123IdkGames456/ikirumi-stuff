@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111018"><title>Ikirumi Anime AI Studio</title>
+<style>
+:root{color-scheme:dark;--bg:#111018;--panel:#1b1924;--line:#ffffff18;--muted:#aaa4b8;--pink:#e6a6cf;--violet:#b8a2ff;--text:#f6f1fb}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#33223d 0,transparent 38%),radial-gradient(ellipse at 90% 15%,#202c43 0,transparent 32%),var(--bg);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+header{display:flex;justify-content:space-between;align-items:center;padding:18px clamp(16px,4vw,48px);border-bottom:1px solid var(--line);background:#111018a8;position:sticky;top:0;z-index:3;backdrop-filter:blur(16px)}
+.brand{font-weight:800;letter-spacing:.2px}.brand b{color:var(--pink)}header a{color:var(--muted);text-decoration:none;font-size:13px}
+main{width:min(1180px,94vw);margin:34px auto 70px}.hero{margin:0 0 24px}.eyebrow{font-size:10px;letter-spacing:2px;color:var(--pink);font-weight:800}.hero h1{font-size:clamp(30px,5vw,52px);margin:9px 0 8px;letter-spacing:-1.7px}.hero p{color:var(--muted);max-width:680px;line-height:1.6;margin:0}
+.layout{display:grid;grid-template-columns:minmax(300px,420px) 1fr;gap:18px;align-items:start}.panel{background:#1b1924eF;border:1px solid var(--line);border-radius:19px;padding:20px;box-shadow:0 18px 55px #0003}.panel h2{font-size:17px;margin:0 0 16px}.field{display:grid;gap:7px;margin:14px 0}.field label{font-size:12px;color:#d7d0e1;font-weight:650}.field input,.field textarea,.field select{width:100%;border:1px solid var(--line);border-radius:11px;background:#100f16;color:var(--text);padding:12px;font:inherit;outline:none}.field textarea{min-height:110px;resize:vertical;line-height:1.5}.field input:focus,.field textarea:focus,.field select:focus{border-color:#b8a2ff99}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.btn{border:0;border-radius:11px;padding:12px 15px;font-weight:800;cursor:pointer;color:#17121d;background:linear-gradient(110deg,var(--pink),var(--violet));}.btn:disabled{opacity:.45;cursor:wait}.btn.secondary{background:#ffffff0c;border:1px solid var(--line);color:var(--text)}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px}.hint{color:var(--muted);font-size:11px;line-height:1.55}.status{margin-top:13px;padding:11px;border-radius:10px;background:#ffffff08;color:#cfc6da;font-size:12px;line-height:1.5;overflow-wrap:anywhere}.status.good{color:#a8e5c6}.status.bad{color:#ffb4bd}.preview{min-height:490px;display:grid;place-items:center;position:relative;overflow:hidden;background:linear-gradient(145deg,#252131,#15141c);border:1px dashed #ffffff25;border-radius:15px}.preview img{display:block;max-width:100%;max-height:75vh;object-fit:contain}.empty{text-align:center;padding:35px;color:var(--muted)}.empty .symbol{font-size:48px;color:var(--pink)}.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;margin-top:14px}.thumb{padding:0;border:1px solid var(--line);background:#111;border-radius:10px;overflow:hidden;cursor:pointer;aspect-ratio:1}.thumb img{width:100%;height:100%;object-fit:cover}.sectionline{height:1px;background:var(--line);margin:18px 0}.tag{display:inline-block;border:1px solid var(--line);padding:5px 8px;border-radius:99px;color:var(--muted);font-size:10px;margin:4px 4px 0 0}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.preview{min-height:340px}}@media(max-width:480px){main{margin-top:24px}.panel{padding:15px}.row{grid-template-columns:1fr 1fr}.preview{min-height:270px}}
+</style></head>
+<body>
+<header><div class="brand">✦ ikirumi <b>Anime AI</b></div><a href="../../">← Back to Ikirumi Stuff</a></header>
+<main>
+<section class="hero"><div class="eyebrow">LOCAL IMAGE GENERATION</div><h1>Anime AI Studio</h1><p>Create anime character references in your own style. The website is free and has no credits or daily generation quota. Image generation runs on your own computer through a local ComfyUI installation — your PC does the actual AI work.</p><span class="tag">No API key</span><span class="tag">No per-image fees</span><span class="tag">Phone + PC interface</span></section>
+<div class="layout">
+<section class="panel"><h2>✧ Create an image</h2>
+<div class="field"><label for="server">Local AI address</label><input id="server" value="http://127.0.0.1:8188" spellcheck="false"><div class="hint">On your PC use 127.0.0.1. On your phone, use your PC's local Wi-Fi address, for example http://192.168.1.20:8188.</div></div>
+<div class="field"><label for="model">Checkpoint model filename</label><input id="model" placeholder="your-anime-model.safetensors"><div class="hint">Enter the exact filename installed in ComfyUI/models/checkpoints.</div></div>
+<div class="field"><label for="prompt">Describe your character</label><textarea id="prompt">beautiful anime character portrait, fluffy messy black hair, large glossy dark eyes, soft warm blush, cute animal ears, oversized dark hoodie, gentle expression, detailed anime illustration, clean lineart, soft cel shading, warm lighting, highly detailed</textarea></div>
+<div class="field"><label for="negative">Avoid</label><textarea id="negative">low quality, blurry, distorted face, extra fingers, extra limbs, bad anatomy, text, watermark, signature</textarea></div>
+<div class="row"><div class="field"><label for="width">Width</label><select id="width"><option>512</option><option selected>768</option><option>896</option><option>1024</option></select></div><div class="field"><label for="height">Height</label><select id="height"><option>512</option><option selected>768</option><option>896</option><option>1024</option></select></div></div>
+<div class="row"><div class="field"><label for="steps">Steps</label><select id="steps"><option>15</option><option selected>24</option><option>30</option><option>35</option></select></div><div class="field"><label for="cfg">Guidance</label><select id="cfg"><option>5</option><option selected>7</option><option>8</option><option>9</option></select></div></div>
+<div class="actions"><button class="btn" id="generate">Generate image</button><button class="btn secondary" id="random">Surprise me</button></div>
+<div id="status" class="status">Not connected yet. Start ComfyUI, then click Generate image.</div>
+<div class="sectionline"></div><h2>How to connect</h2><ol class="hint" style="padding-left:19px;line-height:1.8"><li>Install and open ComfyUI on your Windows PC.</li><li>Install an anime checkpoint model in its <code>models/checkpoints</code> folder.</li><li>Start ComfyUI with its local API enabled and CORS allowed for this page.</li><li>Enter the checkpoint filename above and generate.</li></ol><p class="hint">GitHub Pages cannot host the AI model or run the inference server. This page is the control panel; your computer supplies the model and processing power. You can use the same page on a phone when both devices are on the same Wi-Fi and your local server allows the connection.</p>
+</section>
+<section class="panel"><h2>✧ Your generated artwork</h2><div class="preview" id="preview"><div class="empty"><div class="symbol">✧</div><strong>Your next character starts here</strong><p>Generated images will appear here.</p></div></div><div class="actions"><button class="btn secondary" id="save" disabled>Save PNG</button><button class="btn secondary" id="newtab" disabled>Open image</button></div><div class="sectionline"></div><h2>Recent images</h2><div class="gallery" id="gallery"></div></section>
+</div></main>
+<script>
+const $=id=>document.getElementById(id);let currentImage=null;const gallery=[];
+function setStatus(message,type=""){const s=$("status");s.textContent=message;s.className="status "+type}
+function cleanBase(){return $("server").value.trim().replace(/\/+$/,"")}
+function randomize(){const hair=["fluffy black hair","messy silver hair","soft brown hair","long midnight-blue hair","short pink hair","wavy white hair"];const eyes=["large glossy dark eyes","bright blue anime eyes","soft violet eyes","warm amber eyes"];const extras=["fluffy cat ears","fox ears","small hair clips","oversized dark hoodie","cozy sweater","ribbon accessories"];const pick=a=>a[Math.floor(Math.random()*a.length)];$("prompt").value="anime character portrait, "+pick(hair)+", "+pick(eyes)+", "+pick(extras)+", cute expressive face, soft blush, clean detailed lineart, soft cel shading, beautiful lighting, polished anime illustration"}
+$("random").onclick=randomize;
+async function generate(){const base=cleanBase(),model=$("model").value.trim();if(!base||!model){setStatus("Enter your ComfyUI address and exact checkpoint filename first.","bad");return}const btn=$("generate");btn.disabled=true;setStatus("Connecting to your local AI…");try{
+const workflow={
+"1":{"class_type":"CheckpointLoaderSimple","inputs":{"ckpt_name":model}},
+"2":{"class_type":"CLIPTextEncode","inputs":{"text":$("prompt").value,"clip":["1",1]}},
+"3":{"class_type":"CLIPTextEncode","inputs":{"text":$("negative").value,"clip":["1",1]}},
+"4":{"class_type":"EmptyLatentImage","inputs":{"width":Number($("width").value),"height":Number($("height").value),"batch_size":1}},
+"5":{"class_type":"KSampler","inputs":{"seed":Math.floor(Math.random()*Number.MAX_SAFE_INTEGER),"steps":Number($("steps").value),"cfg":Number($("cfg").value),"sampler_name":"euler","scheduler":"normal","denoise":1,"model":["1",0],"positive":["2",0],"negative":["3",0],"latent_image":["4",0]}},
+"6":{"class_type":"VAEDecode","inputs":{"samples":["5",0],"vae":["1",2]}},
+"7":{"class_type":"SaveImage","inputs":{"filename_prefix":"IkirumiAnimeAI","images":["6",0]}}
+};
+const response=await fetch(base+"/prompt",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt:workflow,client_id:"ikirumi-anime-ai"})});
+if(!response.ok)throw new Error("ComfyUI returned "+response.status+": "+(await response.text()).slice(0,220));
+const data=await response.json();if(!data.prompt_id)throw new Error("No prompt ID returned. Check ComfyUI console.");setStatus("AI is generating… This can take a while. Prompt: "+data.prompt_id);
+let history=null;for(let i=0;i<240;i++){await new Promise(r=>setTimeout(r,1500));const h=await fetch(base+"/history/"+data.prompt_id);if(!h.ok)continue;const j=await h.json();if(j[data.prompt_id]){history=j[data.prompt_id];break}}
+if(!history)throw new Error("Timed out waiting for the image. Check the ComfyUI window.");
+const outputs=history.outputs||{};let imageInfo=null;for(const node of Object.values(outputs)){if(node.images&&node.images.length){imageInfo=node.images[0];break}}
+if(!imageInfo)throw new Error("Generation finished but no image was returned. Check the ComfyUI output folder.");
+const url=base+"/view?filename="+encodeURIComponent(imageInfo.filename)+"&subfolder="+encodeURIComponent(imageInfo.subfolder||"")+"&type="+encodeURIComponent(imageInfo.type||"output");
+const imgResponse=await fetch(url);if(!imgResponse.ok)throw new Error("Could not load generated image ("+imgResponse.status+").");const blob=await imgResponse.blob();currentImage=URL.createObjectURL(blob);showImage(currentImage);setStatus("Finished! Your image was generated locally on your computer.","good");
+}catch(e){setStatus("Could not generate: "+e.message+" — Check that ComfyUI is running, the model filename is correct, and browser CORS is enabled.","bad")}finally{btn.disabled=false}}
+function showImage(src){const p=$("preview");p.replaceChildren();const img=document.createElement("img");img.src=src;img.alt="Generated anime character";p.append(img);$("save").disabled=false;$("newtab").disabled=false;gallery.unshift(src);renderGallery()}
+function renderGallery(){const g=$("gallery");g.replaceChildren();gallery.slice(0,12).forEach(src=>{const b=document.createElement("button");b.className="thumb";const im=document.createElement("img");im.src=src;im.alt="Previous generated image";b.append(im);b.onclick=()=>{currentImage=src;showCurrent(src)};g.append(b)})}
+function showCurrent(src){const p=$("preview");p.replaceChildren();const im=document.createElement("img");im.src=src;im.alt="Generated anime character";p.append(im)}
+$("generate").onclick=generate;$("save").onclick=()=>{if(!currentImage)return;const a=document.createElement("a");a.href=currentImage;a.download="ikirumi-anime-character.png";a.click()};$("newtab").onclick=()=>{if(currentImage)window.open(currentImage,"_blank","noopener")};
+</script></body></html>
