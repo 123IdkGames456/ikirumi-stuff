@@ -1,5 +1,5 @@
 {
-  "version": 27,
+  "version": 28,
   "files": [],
   "sites": [
     "Natural-TTS",
@@ -13,6 +13,7 @@
     "10X-Arcade",
     "Ikirumi-3D-Forge",
     "SymbolCodec",
-    "sites/Anime-AI-Studio"
+    "sites/Anime-AI-Studio",
+    "Chroma-Key-Studio"
   ]
 }
