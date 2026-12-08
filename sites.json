@@ -1,5 +1,5 @@
 {
-  "version": 29,
+  "version": 30,
   "files": [],
   "sites": [
     "Natural-TTS",
@@ -15,6 +15,11 @@
     "SymbolCodec",
     "sites/Anime-AI-Studio",
     "Chroma-Key-Studio",
-    "Drawing-Studio"
+    "Drawing-Studio",
+    "Character-Creator",
+    "Comic-Studio",
+    "CarForge",
+    "Image-Warp",
+    "UI-Forge"
   ]
 }
