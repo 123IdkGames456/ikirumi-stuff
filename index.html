@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#f7f7f4">
+<meta name="theme-color" content="#111318">
 <meta name="description" content="Explore games, tools, experiments and creative projects from Ikirumi Stuff.">
 <title>Ikirumi Stuff — Make something happen</title>
 <link rel="stylesheet" href="./styles.css">
@@ -51,7 +51,7 @@
     </div>
   </section>
   <section class="library" id="projects" aria-label="Project library">
-    <div class="library-intro"><div><div class="section-kicker">THE COLLECTION</div><h2>What are you in the mood for?</h2><p>Pick a category or search for something specific.</p></div><div class="library-count"><strong id="projectTotal">—</strong><span>projects to explore</span></div></div>
+    <div class="library-intro"><div><div class="section-kicker">THE COLLECTION</div><h2>What are you in the mood for?</h2><p>Pick a category or search for something specific.</p></div><div class="library-count"><strong id="projectTotal">—</strong><span>projects to explore</span></div><span id="categoryTotal" hidden></span><span id="libraryVersion" hidden></span></div>
     <div class="search-row"><label class="search-box"><span class="search-symbol">⌕</span><input id="searchInput" type="search" placeholder="Search games, tools, ideas…" autocomplete="off"><kbd>/</kbd><button id="clearSearch" class="clear-search" aria-label="Clear search">×</button></label><label class="sort-box"><span>Sort</span><select id="sortSelect"><option value="featured">Recommended</option><option value="az">Name A–Z</option><option value="za">Name Z–A</option><option value="category">Category</option></select></label></div>
     <div class="browse-row"><div id="categoryBar" class="category-bar" aria-label="Quick category filters"></div><button id="filterToggle" class="filter-toggle" aria-expanded="false" aria-controls="advancedFilters"><span>＋</span> More filters <span id="activeFilterCount" class="filter-count">0</span></button></div>
     <div id="advancedFilters" class="advanced-filters" hidden><div class="filter-group"><span class="filter-title">CATEGORIES</span><div id="categoryFilters" class="filter-chips"></div></div><div class="filter-group"><span class="filter-title">TAGS</span><div id="tagFilters" class="filter-chips"></div></div><div class="filter-footer"><span id="filterHint">Choose one or more filters</span><button id="resetFilters">Clear filters</button></div></div>
