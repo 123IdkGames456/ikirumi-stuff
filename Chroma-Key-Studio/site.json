@@ -1,6 +1,6 @@
 {
   "name": "Chroma Key Studio",
-  "description": "Remove a chosen color from videos, fine-tune edge softness, and export transparent WebM directly in your browser.",
+  "description": "Remove a chosen color from images and videos, adjust edge softness, and export in supported image and video formats directly in your browser.",
   "category": "Tools",
   "icon": "◉",
   "tags": [
