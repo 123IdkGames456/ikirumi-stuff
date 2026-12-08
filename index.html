@@ -3,61 +3,64 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#101014">
-<title>Ikirumi Stuff — Project Library</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#f7f7f4">
+<meta name="description" content="Explore games, tools, experiments and creative projects from Ikirumi Stuff.">
+<title>Ikirumi Stuff — Make something happen</title>
 <link rel="stylesheet" href="./styles.css">
 <style>
 .source-dialog[hidden],.source-progress[hidden]{display:none}
-.source-dialog{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:20px;background:#08080bd9;backdrop-filter:blur(12px)}
-.source-card{width:min(440px,100%);padding:25px;border:1px solid #ffffff1c;border-radius:20px;background:#191820;box-shadow:0 25px 90px #0009}
-.source-eyebrow{color:#b9a7ff;font-size:10px;font-weight:700;letter-spacing:1.8px}
-.source-card h2{margin:10px 0 8px;font:600 25px "Space Grotesk",sans-serif}
-.source-card p{color:#a6a2b2;font-size:13px;line-height:1.65}
+.source-dialog{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:20px;background:#10111499;backdrop-filter:blur(7px)}
+.source-card{width:min(440px,100%);padding:28px;border:1px solid #e7e7e3;border-radius:18px;background:#fff;box-shadow:0 24px 80px #0002;color:#171817}
+.source-eyebrow{color:#777;font-size:10px;font-weight:800;letter-spacing:1.4px}
+.source-card h2{margin:10px 0 8px;font-size:25px;letter-spacing:-1px}
+.source-card p{color:#686b67;font-size:13px;line-height:1.65}
 .source-options{display:grid;gap:10px;margin-top:20px}
-.source-option{display:flex;align-items:center;gap:13px;width:100%;padding:15px;border:1px solid #ffffff17;border-radius:13px;background:#ffffff05;text-align:left;cursor:pointer}
-.source-option:hover{border-color:#b9a5ff80;background:#b5a1ff0c}
+.source-option{display:flex;align-items:center;gap:13px;width:100%;padding:15px;border:1px solid #e6e7e2;border-radius:12px;background:#fff;text-align:left;cursor:pointer;color:#171817}
+.source-option:hover{border-color:#171817;background:#f7f7f4}
 .source-option:disabled{opacity:.5;cursor:wait}
-.source-option-icon{display:grid;place-items:center;width:39px;height:39px;border-radius:12px;background:#b5a1ff17;color:#d8ccff;font-size:20px}
+.source-option-icon{display:grid;place-items:center;width:40px;height:40px;border-radius:10px;background:#f0f0ec;color:#171817;font-size:20px}
 .source-option span:nth-child(2){display:flex;flex-direction:column;gap:5px;flex:1}
-.source-option strong{font-size:13px}
-.source-option small{color:#9691a4;font-size:11px;line-height:1.4}
-.source-cancel{margin-top:14px;padding:9px 0;border:0;background:transparent;color:#aaa5b8;font-size:12px;cursor:pointer}
-.source-progress{margin-top:18px}
-.source-progress-track{height:6px;margin:12px 0;border-radius:10px;background:#ffffff12;overflow:hidden}
-.source-progress-bar{width:0;height:100%;border-radius:10px;background:linear-gradient(90deg,#a48aff,#7bd7bd);transition:width .2s}
-.source-progress-label{color:#c8c1d9;font-size:11px}.library-source-control{display:flex;align-items:center;gap:9px;color:#858193;font-size:10px;white-space:nowrap}.library-source-control select{max-width:190px;padding:9px 11px;border:1px solid #ffffff20;border-radius:10px;background:#1b1a22;color:#ddd9e7;font:500 11px "DM Sans",sans-serif;cursor:pointer}.library-source-control select:focus{outline:2px solid #b5a1ff88;outline-offset:2px}@media(max-width:620px){.results-heading{flex-wrap:wrap}.library-source-control{order:3;width:100%}.library-source-control select{flex:1;max-width:none}}
+.source-option strong{font-size:13px}.source-option small{color:#777;font-size:11px;line-height:1.4}
+.source-cancel{margin-top:14px;padding:9px 0;border:0;background:transparent;color:#777;font-size:12px;cursor:pointer}
+.source-progress{margin-top:18px}.source-progress-track{height:6px;margin:12px 0;border-radius:10px;background:#eee;overflow:hidden}
+.source-progress-bar{width:0;height:100%;border-radius:10px;background:#315de8;transition:width .2s}
+.source-progress-label{color:#555;font-size:11px}
+.library-source-control{display:flex;align-items:center;gap:8px;color:#777;font-size:12px}
+.library-source-control select{max-width:190px;padding:9px 11px;border:1px solid #e2e3de;border-radius:9px;background:#fff;color:#222;font:500 12px system-ui;cursor:pointer}
+.library-source-control select:focus{outline:2px solid #315de8;outline-offset:2px}
+@media(max-width:620px){.results-heading{flex-wrap:wrap}.library-source-control{order:3;width:100%}.library-source-control select{flex:1;max-width:none}}
 </style>
-
-\n</head>
+</head>
 <body>
-<div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
 <header class="topbar">
   <a class="brand" href="./" id="brandHome" aria-label="Ikirumi home"><span class="brand-mark">i</span><span>ikirumi<span class="brand-light"> stuff</span></span></a>
-  <div class="top-actions"><span class="status-dot"></span><span class="status-label">PROJECT LIBRARY</span><button id="refreshButton" class="icon-button" title="Refresh library" aria-label="Refresh library">↻</button><button id="fullResetButton" class="reset-site-button" title="Clear available site caches and reload the latest version"><span>⟳</span> Full reset site</button></div>
+  <div class="top-actions"><span class="status-label">PROJECT LIBRARY</span><button id="refreshButton" class="icon-button" title="Refresh library" aria-label="Refresh library">↻</button><button id="fullResetButton" class="reset-site-button" title="Clear available site caches and reload the latest version">Reset site</button></div>
 </header>
 <main id="homeView" class="page-shell">
   <section class="hero">
-    <div class="hero-copy"><div class="eyebrow"><span class="eyebrow-line"></span> THE IKIRUMI UNIVERSE <span id="libraryVersion">01</span></div>
-      <h1>Find your next <span class="gradient-text">adventure.</span></h1>
-      <p class="hero-description">Games, creative tools, experiments and more — all in one place.</p>
-      <div class="hero-stats"><div><strong id="projectTotal">—</strong><span>PROJECTS</span></div><i></i><div><strong id="categoryTotal">—</strong><span>CATEGORIES</span></div><i></i><div><strong>∞</strong><span>IDEAS</span></div></div>
+    <div class="hero-copy">
+      <div class="hero-kicker"><span class="hero-kicker-dot"></span> WELCOME TO IKIRUMI STUFF</div>
+      <h1>Find something<br><span>fun to do.</span></h1>
+      <p class="hero-description">Play a game. Build something. Try a new idea.<br>It's all here, ready when you are.</p>
+      <div class="hero-actions"><a class="hero-primary" href="#projects">Explore projects <span>↓</span></a><span class="hero-note">One place. Lots to discover.</span></div>
     </div>
-    <div class="hero-art" aria-hidden="true"><div class="art-orbit orbit-a"></div><div class="art-orbit orbit-b"></div><div class="art-core"><span>i</span></div><span class="art-spark spark-a">✳</span><span class="art-spark spark-b">✦</span><span class="art-coordinate">59° / 10°</span><span class="art-label">MADE TO EXPLORE</span></div>
+    <div class="hero-visual" aria-hidden="true">
+      <div class="visual-card visual-card-back"><span class="visual-symbol">✳</span><span>MAKE</span></div>
+      <div class="visual-card visual-card-front"><span class="visual-symbol">↗</span><span>EXPLORE</span></div>
+      <div class="visual-orbit"></div>
+    </div>
   </section>
-  <section class="library" aria-label="Project library">
-    <div class="section-heading"><div><div class="eyebrow">PICK A CATEGORY</div><h2>Explore Ikirumi Stuff</h2></div><button id="filterToggle" class="filter-toggle" aria-expanded="false" aria-controls="advancedFilters"><span class="filter-icon">☷</span> Filters <span id="activeFilterCount" class="filter-count">0</span><span class="chevron">⌄</span></button></div>
-    <div class="search-row"><label class="search-box"><span class="search-symbol">⌕</span><input id="searchInput" type="search" placeholder="Search by name or what it does…" autocomplete="off"><kbd> / </kbd><button id="clearSearch" class="clear-search" aria-label="Clear search">×</button></label><label class="sort-box"><span>Sort by</span><select id="sortSelect"><option value="featured">Recommended</option><option value="az">Name A–Z</option><option value="za">Name Z–A</option><option value="category">Category</option></select></label></div>
-    <div id="advancedFilters" class="advanced-filters" hidden><div class="filter-group"><span class="filter-title">CATEGORIES</span><div id="categoryFilters" class="filter-chips"></div></div><div class="filter-group"><span class="filter-title">TAGS</span><div id="tagFilters" class="filter-chips"></div></div><div class="filter-footer"><span id="filterHint">Tap a category or search</span><button id="resetFilters">Reset filters</button></div></div>
-    <div class="category-bar" id="categoryBar" aria-label="Quick category filters"></div>
-    <div class="results-heading"><span id="resultsLabel">All projects</span><label class="library-source-control"><span>Show</span><select id="librarySource" aria-label="Project source"><option value="verified">Verified tabs</option><option value="github">Get from GitHub</option></select></label><span id="resultsCount">Loading projects…</span></div>
+  <section class="library" id="projects" aria-label="Project library">
+    <div class="library-intro"><div><div class="section-kicker">THE COLLECTION</div><h2>What are you in the mood for?</h2><p>Pick a category or search for something specific.</p></div><div class="library-count"><strong id="projectTotal">—</strong><span>projects to explore</span></div></div>
+    <div class="search-row"><label class="search-box"><span class="search-symbol">⌕</span><input id="searchInput" type="search" placeholder="Search games, tools, ideas…" autocomplete="off"><kbd>/</kbd><button id="clearSearch" class="clear-search" aria-label="Clear search">×</button></label><label class="sort-box"><span>Sort</span><select id="sortSelect"><option value="featured">Recommended</option><option value="az">Name A–Z</option><option value="za">Name Z–A</option><option value="category">Category</option></select></label></div>
+    <div class="browse-row"><div id="categoryBar" class="category-bar" aria-label="Quick category filters"></div><button id="filterToggle" class="filter-toggle" aria-expanded="false" aria-controls="advancedFilters"><span>＋</span> More filters <span id="activeFilterCount" class="filter-count">0</span></button></div>
+    <div id="advancedFilters" class="advanced-filters" hidden><div class="filter-group"><span class="filter-title">CATEGORIES</span><div id="categoryFilters" class="filter-chips"></div></div><div class="filter-group"><span class="filter-title">TAGS</span><div id="tagFilters" class="filter-chips"></div></div><div class="filter-footer"><span id="filterHint">Choose one or more filters</span><button id="resetFilters">Clear filters</button></div></div>
+    <div class="results-heading"><strong id="resultsLabel">All projects</strong><div class="results-tools"><label class="library-source-control"><span>Source</span><select id="librarySource" aria-label="Project source"><option value="verified">Site projects</option><option value="github">All GitHub pages</option></select></label><span id="resultsCount">Loading projects…</span></div></div>
     <div id="projectGrid" class="project-grid" aria-live="polite"></div>
-    <div id="emptyState" class="empty-state" hidden><div class="empty-mark">⌕</div><h3>No projects found</h3><p>Try a different search or clear a filter.</p><button id="emptyReset" class="primary-button">Show all projects</button></div>
+    <div id="emptyState" class="empty-state" hidden><div class="empty-mark">⌕</div><h3>Nothing found this time.</h3><p>Try another search or clear your filters.</p><button id="emptyReset" class="primary-button">Show all projects</button></div>
     <div id="loadError" class="load-error" hidden><span>Something went wrong loading the library.</span><button id="retryButton" class="text-button">Try again ↗</button></div>
   </section>
-  <footer class="footer"><a class="footer-brand" href="./">ikirumi stuff<span>®</span></a><span>A little corner for making things.</span><a href="https://github.com/123IdkGames456/ikirumi-stuff" target="_blank" rel="noreferrer">View repository ↗</a></footer>
+  <footer class="footer"><a class="footer-brand" href="./">ikirumi stuff<span>®</span></a><span>Made for curious people.</span><a href="https://github.com/123IdkGames456/ikirumi-stuff" target="_blank" rel="noreferrer">View on GitHub ↗</a></footer>
 </main>
 <section id="projectView" class="project-view" hidden aria-label="Project viewer">
   <iframe id="projectFrame" title="Project preview" allow="fullscreen; clipboard-read; clipboard-write" loading="eager"></iframe>
@@ -75,20 +78,13 @@
   </div>
 </section>
 <div id="sourceDialog" class="source-dialog" hidden role="dialog" aria-modal="true" aria-labelledby="sourceTitle">
-  <div class="source-card">
-    <div class="source-eyebrow">CHOOSE PROJECT SOURCE</div>
-    <h2 id="sourceTitle">Load project</h2>
-    <p id="sourceDescription">Choose where this project should be loaded from.</p>
-    <div class="source-options">
-      <button id="sourceSiteButton" class="source-option"><span class="source-option-icon">◈</span><span><strong>Load from site data</strong><small>Open the copy hosted with Ikirumi Stuff.</small></span><span>↗</span></button>
-      <button id="sourceGithubButton" class="source-option"><span class="source-option-icon">↓</span><span><strong>Download from GitHub now</strong><small>Fetch the latest project files and show download progress.</small></span><span>↗</span></button>
-    </div>
-    <div id="sourceProgress" class="source-progress" hidden><div id="sourceProgressLabel" class="source-progress-label">Connecting to GitHub…</div><div class="source-progress-track"><div id="sourceProgressBar" class="source-progress-bar"></div></div></div>
-    <button id="sourceCancelButton" class="source-cancel">Cancel</button>
+  <div class="source-card"><div class="source-eyebrow">CHOOSE PROJECT SOURCE</div><h2 id="sourceTitle">Load project</h2><p id="sourceDescription">Choose where this project should be loaded from.</p>
+    <div class="source-options"><button id="sourceSiteButton" class="source-option"><span class="source-option-icon">◈</span><span><strong>Load from site data</strong><small>Open the copy hosted with Ikirumi Stuff.</small></span><span>↗</span></button><button id="sourceGithubButton" class="source-option"><span class="source-option-icon">↓</span><span><strong>Download from GitHub now</strong><small>Fetch the latest project files and show download progress.</small></span><span>↗</span></button></div>
+    <div id="sourceProgress" class="source-progress" hidden><div id="sourceProgressLabel" class="source-progress-label">Connecting to GitHub…</div><div class="source-progress-track"><div id="sourceProgressBar" class="source-progress-bar"></div></div></div><button id="sourceCancelButton" class="source-cancel">Cancel</button>
   </div>
 </div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js" defer></script>
-<script>const freshVersion=new URLSearchParams(location.search).get("__fresh");if(freshVersion){document.querySelector('link[href="./styles.css"]')?.setAttribute("href","./styles.css?v="+encodeURIComponent(freshVersion));}</script><script>const appFresh=new URLSearchParams(location.search).get("__fresh");document.write('<script src="./app.js'+(appFresh?("?v="+encodeURIComponent(appFresh)):"") +'" defer><\/script>');</script>
+<script>const freshVersion=new URLSearchParams(location.search).get("__fresh");if(freshVersion){document.querySelector('link[href="./styles.css"]')?.setAttribute("href","./styles.css?v="+encodeURIComponent(freshVersion));}</script><script>const appFresh=new URLSearchParams(location.search).get("__fresh");document.write('<script src="./app.js'+(appFresh?("?v="+encodeURIComponent(appFresh)):"") +'" defer><\\/script>');</script>
 </body>
 </html>
