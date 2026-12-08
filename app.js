@@ -5,7 +5,7 @@ const base = new URL("./", location.href);
 const manifestUrl = new URL("sites.json", base);
 const owner = "123IdkGames456", repo = "ikirumi-stuff", branch = "main";
 const state = { files: [], sites: [], metadata: new Map(), sourceMode: "verified", githubLoading: false, category: "All", categories: new Set(), tags: new Set(), query: "", sort: "featured", current: null, toastTimer: null, pending: null, source: "site", githubFiles: [], githubEntryPages: new Map() };
-const palette = { Games:["#30213b","#9b78ff","#c6b0ff"],Tools:["#1c3437","#4a9f91","#9de0d1"],Media:["#3b2b25","#d59c72","#f4c7a0"],Experiments:["#252d3e","#7fa3e8","#b6ccff"],Education:["#342d21","#d2ad67","#f0d69a"],Other:["#292934","#9288ad","#c3b6df"] };
+const palette = { "AI & Automation":["#292044","#9a7cff","#c9baff"],Games:["#30213b","#9b78ff","#c6b0ff"],"Creative Studio":["#3b2b25","#d59c72","#f4c7a0"],"3D & Design":["#1c3437","#4a9f91","#9de0d1"],"Developer Tools":["#252d3e","#7fa3e8","#b6ccff"],"Tools & Utilities":["#1c3437","#4a9f91","#9de0d1"],"Files & Projects":["#343024","#c39b5c","#f0d69a"],"Maps & Guides":["#243747","#65a9c8","#b2e3f2"],"Experiments & Other":["#292934","#9288ad","#c3b6df"],Other:["#292934","#9288ad","#c3b6df"] };
 function localUrl(path){return new URL(path.split("/").map(encodeURIComponent).join("/"),base).href}
 function githubPageUrl(folder){const page=state.githubEntryPages.get(folder)||"index.html";return "https://"+owner.toLowerCase()+".github.io/"+repo+"/"+folder.split("/").map(encodeURIComponent).join("/")+"/"+page.split("/").map(encodeURIComponent).join("/")+"?source=github&v="+Date.now()}
 function cleanName(folder){const tail=folder.split("/").pop();return tail.replace(/[-_]+/g," ").replace(/\b\w/g,c=>c.toUpperCase())}
