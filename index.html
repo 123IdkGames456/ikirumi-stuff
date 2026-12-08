@@ -36,7 +36,7 @@
 <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
 <header class="topbar">
   <a class="brand" href="./" id="brandHome" aria-label="Ikirumi home"><span class="brand-mark">i</span><span>ikirumi<span class="brand-light"> stuff</span></span></a>
-  <div class="top-actions"><span class="status-dot"></span><span class="status-label">PROJECT LIBRARY</span><button id="refreshButton" class="icon-button" title="Refresh library" aria-label="Refresh library">↻</button></div>
+  <div class="top-actions"><span class="status-dot"></span><span class="status-label">PROJECT LIBRARY</span><button id="refreshButton" class="icon-button" title="Refresh library" aria-label="Refresh library">↻</button><button id="fullResetButton" class="reset-site-button" title="Clear available site caches and reload the latest version"><span>⟳</span> Full reset site</button></div>
 </header>
 <main id="homeView" class="page-shell">
   <section class="hero">
@@ -89,6 +89,6 @@
 </div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js" defer></script>
-<script src="./app.js" defer></script>
+<script>const freshVersion=new URLSearchParams(location.search).get("__fresh");if(freshVersion){document.querySelector('link[href="./styles.css"]')?.setAttribute("href","./styles.css?v="+encodeURIComponent(freshVersion));}</script><script>const appFresh=new URLSearchParams(location.search).get("__fresh");document.write('<script src="./app.js'+(appFresh?("?v="+encodeURIComponent(appFresh)):"") +'" defer><\/script>');</script>
 </body>
 </html>
