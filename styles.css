@@ -241,3 +241,18 @@ body{background:#111318;color:#f1f2f5}
 .source-progress-track{background:#343a46!important}
 .source-progress-label{color:#c4c9d2!important}
 @media(prefers-reduced-motion:reduce){.project-grid{scroll-behavior:auto}}
+
+
+/* Multiple named horizontal shelves on the homepage */
+#projectGrid{display:block;overflow:visible;padding:0;margin:0}
+.category-shelf{margin:0 0 34px;min-width:0}
+.shelf-heading{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 0 12px;padding:0 2px}
+.shelf-heading h3{margin:0;color:#f1f2f5;font-size:19px;font-weight:800;letter-spacing:-.55px}
+.shelf-heading span{color:#969daa;font-size:10px;font-weight:650;white-space:nowrap}
+.shelf-projects{display:flex;flex-wrap:nowrap;gap:15px;overflow-x:auto;overflow-y:hidden;padding:4px 3px 17px;margin:0 -3px;scroll-snap-type:x mandatory;scroll-padding-inline:3px;overscroll-behavior-inline:contain;scrollbar-width:thin;scrollbar-color:#596170 transparent}
+.shelf-projects::-webkit-scrollbar{height:9px}
+.shelf-projects::-webkit-scrollbar-track{background:#252a33;border-radius:20px}
+.shelf-projects::-webkit-scrollbar-thumb{background:#596170;border:2px solid #252a33;border-radius:20px}
+.shelf-projects .project-card{flex:0 0 250px;width:250px;scroll-snap-align:start}
+@media(max-width:620px){.category-shelf{margin-bottom:27px}.shelf-heading h3{font-size:17px}.shelf-projects{gap:12px;padding-bottom:15px}.shelf-projects .project-card{flex-basis:210px;width:210px}}
+@media(max-width:390px){.shelf-projects .project-card{flex-basis:190px;width:190px}}
