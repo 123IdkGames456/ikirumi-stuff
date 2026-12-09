@@ -1,5 +1,5 @@
 {
-  "version": 30,
+  "version": 31,
   "files": [],
   "sites": [
     "Natural-TTS",
@@ -20,6 +20,7 @@
     "Comic-Studio",
     "CarForge",
     "Image-Warp",
-    "UI-Forge"
+    "UI-Forge",
+    "Image-Editor"
   ]
 }
