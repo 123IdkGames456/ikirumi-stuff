@@ -1,5 +1,5 @@
 {
-  "version": 31,
+  "version": 32,
   "files": [],
   "sites": [
     "Natural-TTS",
@@ -21,6 +21,7 @@
     "CarForge",
     "Image-Warp",
     "UI-Forge",
-    "Image-Editor"
+    "Image-Editor",
+    "Unity-WebGL-Player"
   ]
 }
