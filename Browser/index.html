@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111318">
+<title>Ikirumi Browser</title>
+<style>
+:root{color-scheme:dark;--bg:#101116;--panel:#191b23;--line:#2b2e39;--muted:#9296a5;--text:#f3f4f8;--accent:#9b83ff}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+body{display:flex;flex-direction:column}.top{height:64px;flex:none;display:flex;align-items:center;gap:14px;padding:0 18px;border-bottom:1px solid var(--line);background:#15161d}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:-.4px;white-space:nowrap}.mark{width:30px;height:30px;display:grid;place-items:center;border-radius:10px;background:linear-gradient(135deg,#a48aff,#6551d8);color:#fff;font-size:19px}
+.address{display:flex;align-items:center;gap:7px;min-width:0;flex:1;max-width:900px;margin:auto;background:#0e0f14;border:1px solid var(--line);border-radius:12px;padding:5px}
+.address input{min-width:0;flex:1;border:0;outline:0;background:transparent;color:var(--text);padding:9px 7px;font:inherit}
+button{border:1px solid var(--line);background:#22242e;color:var(--text);border-radius:9px;padding:8px 11px;font:600 13px system-ui;cursor:pointer}button:hover{background:#303341;border-color:#4a4d5c}button:disabled{opacity:.35;cursor:not-allowed}.go{background:#7964e8;border-color:#7964e8}.go:hover{background:#8b76f3}
+.toolbar{display:flex;gap:6px;flex:none}.toolbar button{min-width:37px;padding:8px}.workspace{position:relative;flex:1;min-height:0;background:#0c0d11}.workspace iframe{display:block;width:100%;height:100%;border:0;background:#fff}.empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:25px;background:radial-gradient(ellipse at 50% 42%,#27223e 0,transparent 55%),#101116}.empty[hidden]{display:none}.empty-inner{max-width:520px}.empty h1{font-size:clamp(28px,5vw,46px);letter-spacing:-1.8px;margin:0 0 10px}.empty p{color:var(--muted);line-height:1.7}.empty .address-hint{display:inline-block;margin-top:12px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;color:#d8d2ff;background:#1a1825}
+.notice{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);max-width:min(700px,calc(100% - 30px));padding:10px 14px;border:1px solid #51462d;border-radius:10px;background:#292316;color:#f2dba8;font-size:12px;box-shadow:0 8px 35px #0008}.notice[hidden]{display:none}
+.status{height:25px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 12px;border-top:1px solid var(--line);color:var(--muted);font-size:11px;background:#15161d}
+@media(max-width:700px){.top{height:auto;min-height:58px;padding:9px;gap:8px;flex-wrap:wrap}.brand{font-size:13px}.address{order:3;flex-basis:100%;max-width:none}.toolbar{margin-left:auto}.toolbar button{min-width:34px;padding:7px}.status{font-size:10px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="../" style="color:inherit;text-decoration:none"><span class="mark">i</span><span>ikirumi <span style="color:#a7a9b5;font-weight:500">browser</span></span></a>
+  <form class="address" id="navForm">
+    <button type="button" id="back" title="Back" aria-label="Back">←</button>
+    <button type="button" id="forward" title="Forward" aria-label="Forward">→</button>
+    <button type="button" id="reload" title="Reload" aria-label="Reload">↻</button>
+    <input id="url" type="text" inputmode="url" autocomplete="url" spellcheck="false" placeholder="Enter a website address…" aria-label="Website address">
+    <button class="go" type="submit">Go</button>
+  </form>
+  <div class="toolbar"><button id="home" title="Home" aria-label="Home">⌂</button><button id="fullscreen" title="Fullscreen" aria-label="Fullscreen">⛶</button></div>
+</header>
+<main class="workspace" id="workspace">
+  <div class="empty" id="empty">
+    <div class="empty-inner"><h1>A little more web, all in one place.</h1><p>Enter a website address above to view it inside Ikirumi Browser. Pages that allow embedding can appear here.</p><span class="address-hint">Tip: include the full address, like https://example.com</span></div>
+  </div>
+  <iframe id="page" title="Website viewer" referrerpolicy="strict-origin-when-cross-origin" allow="fullscreen; clipboard-read; clipboard-write"></iframe>
+  <div class="notice" id="notice" hidden>That website refused to display inside an embedded frame. This browser cannot override website security settings or organization-managed blocks.</div>
+</main>
+<footer class="status"><span id="status">Ready</span><span>Ikirumi Stuff · Embedded view</span></footer>
+<script>
+(()=>{
+ const $=id=>document.getElementById(id), frame=$("page"), input=$("url"), empty=$("empty"), notice=$("notice");
+ let historyList=[],index=-1,loadingTimer=0;
+ function normalize(raw){
+   let value=raw.trim(); if(!value)return "";
+   if(!/^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//.test(value))value="https://"+value;
+   try{const u=new URL(value);if(!["http:","https:"].includes(u.protocol))return "";return u.href}catch{return ""}
+ }
+ function load(raw,remember=true){
+   const url=normalize(raw);if(!url){$("status").textContent="Enter a valid http or https address";return}
+   notice.hidden=true;empty.hidden=true;input.value=url;$("status").textContent="Loading "+new URL(url).hostname+"…";
+   if(remember){historyList=historyList.slice(0,index+1);historyList.push(url);index=historyList.length-1}
+   updateButtons();frame.src=url;
+   clearTimeout(loadingTimer);loadingTimer=setTimeout(()=>{$("status").textContent="If the page stays blank, it may block iframe embedding.";notice.hidden=false},6500);
+ }
+ frame.addEventListener("load",()=>{clearTimeout(loadingTimer);if(frame.src!=="about:blank")$("status").textContent="Page loaded · Some sites may show a browser security error";});
+ $("navForm").addEventListener("submit",e=>{e.preventDefault();load(input.value)});
+ $("back").onclick=()=>{if(index>0){index--;load(historyList[index],false)}};
+ $("forward").onclick=()=>{if(index<historyList.length-1){index++;load(historyList[index],false)}};
+ $("reload").onclick=()=>{if(index>=0){notice.hidden=true;$("status").textContent="Reloading…";frame.contentWindow.location.reload()}};
+ $("home").onclick=()=>{clearTimeout(loadingTimer);frame.src="about:blank";input.value="";empty.hidden=false;notice.hidden=true;$("status").textContent="Home";historyList=[];index=-1;updateButtons()};
+ $("fullscreen").onclick=()=>{const el=$("workspace");if(!document.fullscreenElement)el.requestFullscreen?.();else document.exitFullscreen?.()};
+ function updateButtons(){$("back").disabled=index<=0;$("forward").disabled=index<0||index>=historyList.length-1}
+ updateButtons();
+})();
+</script>
+</body>
+</html>
