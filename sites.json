@@ -22,6 +22,7 @@
     "Image-Warp",
     "UI-Forge",
     "Image-Editor",
-    "Unity-WebGL-Player"
+    "Unity-WebGL-Player",
+    "Emulator-Gallery"
   ]
 }
