@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101116">
+<title>Ikirumi Emulator Gallery</title>
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<header class="top"><a class="brand" href="../"><span class="mark">i</span> ikirumi <span>stuff</span></a><div class="topright"><span class="local"><i></i> LOCAL LIBRARY</span><button id="refresh" class="icon" title="Refresh">↻</button></div></header>
+<main>
+<section class="hero"><div><div class="eyebrow">PC APPLICATION PLAYER</div><h1>Your apps.<br><em>Your machine.</em></h1><p>Import folders and files, keep them in your local gallery, and try running compatible projects right in your browser.</p><div class="hero-tags"><span>● Local storage</span><span>● No cloud uploads</span><span>● PC browser</span></div></div><div class="hero-art"><div class="orb"></div><div class="screen"><div class="screenbar"><b></b><b></b><b></b></div><div class="screencontent"><span>IKIRUMI</span><strong>APP<br>GALLERY</strong><i>▶</i></div></div><div class="float f1">.EXE</div><div class="float f2">.HTML</div><div class="float f3">.APK</div></div></section>
+<section class="import">
+<div class="sectionhead"><div><div class="eyebrow">ADD TO YOUR LIBRARY</div><h2>Bring something in</h2><p>Choose a single file, a ZIP, or a complete application folder.</p></div><span class="localpill">Saved on this PC</span></div>
+<div class="drop" id="drop"><div class="uploadicon">↥</div><strong>Drop files or a folder here</strong><span>or choose how to import</span><div class="actions"><button id="fileBtn" class="primary">Choose files</button><button id="folderBtn" class="secondary">Choose folder</button></div><small>Folder import works in Chromium-based desktop browsers. You can also select multiple files.</small></div>
+<input id="files" type="file" multiple hidden>
+<input id="folder" type="file" webkitdirectory multiple hidden>
+<div id="progress" class="progress" hidden><div class="progressrow"><span id="progressText">Importing…</span><span id="progressCount"></span></div><div class="track"><i id="progressBar"></i></div></div>
+<div id="notice" class="notice" role="status" hidden></div>
+</section>
+<section class="library">
+<div class="libraryhead"><div><div class="eyebrow">YOUR COLLECTION</div><h2>App gallery <span id="count">0</span></h2></div><div class="librarytools"><input id="search" type="search" placeholder="Search your apps…"><select id="filter"><option value="all">All types</option><option value="web">Web apps</option><option value="windows">Windows files</option><option value="android">Android files</option><option value="other">Other</option></select></div></div>
+<div id="grid" class="grid"></div><div id="empty" class="empty"><div>▣</div><strong>Your gallery is empty</strong><p>Import an application or folder to get started.</p></div>
+</section>
+<section class="info"><div class="eyebrow">WHAT CAN RUN?</div><h2>Honest compatibility checks.</h2><div class="compat">
+<article><span class="type web">HTML</span><h3>Web apps</h3><p>Basic HTML projects can run in the embedded player. Complex projects using special server paths, module imports or browser permissions may fail.</p></article>
+<article><span class="type win">EXE</span><h3>Windows programs</h3><p>A browser cannot execute Windows programs directly. This build checks for a compatible local browser runtime; if none is available, it reports the reason.</p></article>
+<article><span class="type apk">APK</span><h3>Android apps</h3><p>APK files need an Android runtime. A normal desktop browser does not include one, so unsupported APKs will be reported instead of falsely marked as running.</p></article>
+</div></section>
+<footer><a href="../">← Back to Ikirumi Stuff</a><span>Files stay in this browser's local database.</span></footer>
+</main>
+<div id="player" class="player" hidden><div class="playerbar"><div><span class="live"></span><strong id="playerTitle">App player</strong><small id="playerStatus">Preparing</small></div><div><button id="openTab" class="secondary">Open tab</button><button id="closePlayer" class="close">×</button></div></div><div id="playerBody" class="playerbody"></div></div>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<script src="./app.js"></script>
+</body></html>
