@@ -48,8 +48,11 @@ button.primary{background:#7654cf;border-color:#7654cf;color:white}button:hover{
   <div class="hint">Left-drag: rotate · Right-drag: pan · Scroll: zoom</div>
 </section>
 </main>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.161.0/build/three.module.js"}}
+</script>
 <script type="module">
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.161.0/build/three.module.js';
+import * as THREE from 'three';
 import { OrbitControls } from 'https://cdn.jsdelivr.net/npm/three@0.161.0/examples/jsm/controls/OrbitControls.js';
 import { GLTFExporter } from 'https://cdn.jsdelivr.net/npm/three@0.161.0/examples/jsm/exporters/GLTFExporter.js';
 
@@ -149,7 +152,6 @@ function importModel() {
     const newRoot = new THREE.Group();
     newRoot.name = String(data.name || 'Imported Model');
     for (const part of data.parts) newRoot.add(buildPart(part));
-    scene.remove(modelRoot);
     modelRoot.clear();
     modelRoot.add(...newRoot.children);
     modelRoot.name = newRoot.name;
