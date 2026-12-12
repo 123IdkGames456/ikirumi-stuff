@@ -62,7 +62,7 @@ inner.style.width=fw+'px';inner.style.height=fh+'px';frame.style.width=fw+'px';f
 frame.style.display=$('showFrame').checked?'block':'none';frame.style.boxShadow=$('dimOutside').checked?'0 0 0 9999px #0008':'none';
 let rotated=state.rotation%180!==0,iw=state.naturalW*state.scale*frameScale,ih=state.naturalH*state.scale*frameScale;
 art.style.width=state.naturalW+'px';art.style.height=state.naturalH+'px';art.style.maxWidth='none';art.style.maxHeight='none';
-art.style.width=(state.naturalW*state.scale)+'px';art.style.height=(state.naturalH*state.scale)+'px';
+art.style.width=(state.naturalW*state.scale*frameScale)+'px';art.style.height=(state.naturalH*state.scale*frameScale)+'px';
 art.style.position='absolute';art.style.left='50%';art.style.top='50%';art.style.transform='translate(calc(-50% + '+(state.x*frameScale)+'px),calc(-50% + '+(state.y*frameScale)+'px)) rotate('+state.rotation+'deg)';
 inner.style.overflow='visible';
 $('imageInfo').textContent=state.naturalW+' × '+state.naturalH+' px';
