@@ -1,5 +1,5 @@
 {
-  "version": 32,
+  "version": 33,
   "files": [],
   "sites": [
     "Natural-TTS",
@@ -22,6 +22,7 @@
     "Image-Warp",
     "UI-Forge",
     "Image-Editor",
+    "Image-Positioner",
     "Unity-WebGL-Player",
     "Emulator-Gallery"
   ]
