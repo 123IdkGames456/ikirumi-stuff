@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#111318">
+<title>Image Positioner — Ikirumi Stuff</title>
+<style>
+:root{color-scheme:dark;--bg:#101114;--panel:#191b20;--panel2:#242730;--line:#343843;--muted:#9ba1ae;--text:#f4f5f7;--accent:#8b7cff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px Inter,system-ui,sans-serif;height:100dvh;overflow:hidden}button,input,select{font:inherit}button{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:9px;padding:10px 13px;cursor:pointer}button:disabled{opacity:.4}.primary{background:#7163df;border-color:#887cff;font-weight:700}.top{height:58px;display:flex;align-items:center;gap:10px;padding:0 16px;background:#15161a;border-bottom:1px solid var(--line)}.brand{color:var(--text);font-weight:800;text-decoration:none}.brand span{color:var(--accent)}.spacer{flex:1}.hint{color:var(--muted);font-size:12px}.layout{height:calc(100dvh - 58px);display:grid;grid-template-columns:280px minmax(0,1fr)}.tools{background:var(--panel);padding:16px;overflow:auto;border-right:1px solid var(--line)}h3{font-size:12px;text-transform:uppercase;letter-spacing:1px;color:#aeb4c0;margin:4px 0 12px}.group{border-top:1px solid var(--line);padding-top:15px;margin-top:16px}.field{display:grid;gap:7px;margin:13px 0;color:#c2c6cf;font-size:12px}.field input[type=range]{width:100%;accent-color:var(--accent)}.field input[type=number],.field select{width:100%;background:#111318;border:1px solid var(--line);border-radius:8px;color:white;padding:10px}.row{display:flex;gap:8px}.row>*{flex:1;min-width:0}.check{display:flex;align-items:center;gap:9px;margin:12px 0;color:#c2c6cf}.check input{accent-color:var(--accent);width:17px;height:17px}.workspace{min-width:0;display:flex;flex-direction:column}.bar{height:48px;display:flex;align-items:center;gap:9px;padding:0 14px;border-bottom:1px solid var(--line);color:var(--muted);font-size:12px}.bar .spacer{flex:1}.stage{position:relative;flex:1;min-height:0;overflow:hidden;display:flex;align-items:center;justify-content:center;background-color:#111318;background-image:linear-gradient(45deg,#1a1c22 25%,transparent 25%),linear-gradient(-45deg,#1a1c22 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#1a1c22 75%),linear-gradient(-45deg,transparent 75%,#1a1c22 75%);background-size:24px 24px;background-position:0 0,0 12px,12px -12px,-12px 0}.stage-inner{position:relative;max-width:94%;max-height:92%;display:flex;align-items:center;justify-content:center;touch-action:none;user-select:none}.art{display:block;max-width:100%;max-height:100%;pointer-events:none}.frame{position:absolute;border:2px solid #a99cff;box-shadow:0 0 0 9999px #0008;pointer-events:none}.frame:before,.frame:after{content:'';position:absolute;background:#a99cff}.frame:before{width:1px;height:100%;left:50%;top:0;opacity:.45}.frame:after{height:1px;width:100%;top:50%;left:0;opacity:.45}.empty{color:var(--muted);text-align:center;line-height:1.7;padding:25px}.empty strong{display:block;color:#fff;font-size:18px;margin-bottom:7px}.stage.dragover{outline:2px dashed var(--accent);outline-offset:-10px}.note{font-size:11px;color:var(--muted);line-height:1.6}.locked{color:#b9afff}.status{font-size:11px;color:var(--muted)}.hidden{display:none!important}
+body.fullscreen{background:#000}.fullscreen-view{position:fixed;inset:0;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden;z-index:100}.fullscreen-view img{display:block;max-width:none;max-height:none;user-select:none;-webkit-user-drag:none}.exit{position:fixed;top:12px;right:12px;z-index:101;background:#171820cc;opacity:.25}.exit:focus,.exit:hover{opacity:1}
+@media(max-width:700px){body{height:auto;min-height:100dvh;overflow:auto}.top{height:auto;min-height:54px;padding:7px 9px;flex-wrap:wrap}.top .hint{display:none}.top button{padding:9px;font-size:12px}.layout{height:auto;min-height:calc(100dvh - 54px);display:flex;flex-direction:column}.workspace{order:1;height:55dvh;min-height:340px}.tools{order:2;overflow:visible;border-right:0;border-top:1px solid var(--line);padding:13px}.bar{height:44px}.stage-inner{max-width:96%;max-height:94%}.group{margin-top:12px;padding-top:12px}.field{margin:10px 0}.tools .row button{min-height:42px}}
+</style>
+</head>
+<body>
+<header class="top"><a class="brand" href="../">ikirumi <span>stuff</span></a><strong>Image Positioner</strong><span class="hint">Place an image behind a screen-sized frame</span><div class="spacer"></div><button id="open">Open image</button><button id="lock">🔓 Lock</button><button class="primary" id="goFull">Fullscreen preview</button><input id="file" type="file" accept="image/*" hidden></header>
+<div class="layout">
+<aside class="tools">
+<h3>Image</h3>
+<button id="choose" style="width:100%">＋ Choose image</button>
+<div class="field"><label>Screen frame</label><select id="profile"><option value="desktop">PC / Desktop — 16:9</option><option value="phone">Phone — 9:19.5</option><option value="tablet">Tablet — 4:3</option><option value="square">Square — 1:1</option><option value="custom">Custom</option></select></div>
+<div class="row"><label class="field">Frame width<input id="fw" type="number" min="1" max="10000" value="1920"></label><label class="field">Frame height<input id="fh" type="number" min="1" max="10000" value="1080"></label></div>
+<div class="group"><h3>Transform</h3>
+<label class="field">Scale <span id="scaleVal">100%</span><input id="scale" type="range" min="5" max="500" value="100"></label>
+<label class="field">Rotation <span id="rotationVal">0°</span><input id="rotation" type="range" min="-180" max="180" value="0"></label>
+<div class="row"><button id="smaller">− Scale</button><button id="bigger">＋ Scale</button></div>
+<div class="row" style="margin-top:8px"><button id="rotateLeft">↶ 90°</button><button id="rotateRight">↷ 90°</button></div>
+<button id="center" style="width:100%;margin-top:8px">Center image</button>
+</div>
+<div class="group"><h3>Position</h3>
+<label class="field">Horizontal <span id="xVal">0</span><input id="posX" type="range" min="-2000" max="2000" value="0"></label>
+<label class="field">Vertical <span id="yVal">0</span><input id="posY" type="range" min="-2000" max="2000" value="0"></label>
+<p class="note">Drag the image to move it. Use the sliders for precise positioning. The purple outline is exactly what fullscreen preview shows.</p>
+</div>
+<div class="group"><h3>Options</h3>
+<label class="check"><input type="checkbox" id="showFrame" checked> Show screen frame</label>
+<label class="check"><input type="checkbox" id="dimOutside" checked> Darken outside frame</label>
+<label class="check"><input type="checkbox" id="fitImage"> Fit image inside frame</label>
+<div class="status" id="status">No image loaded</div>
+</div>
+</aside>
+<main class="workspace">
+<div class="bar"><span id="imageInfo">No image</span><div class="spacer"></div><span id="lockState">Unlocked · drag to move</span></div>
+<div class="stage" id="stage">
+<div class="empty" id="empty"><strong>Drop an image here</strong>or choose an image from your device.<br>Move, rotate and scale it underneath the screen frame.</div>
+<div class="stage-inner hidden" id="stageInner"><img class="art" id="art" alt="Image being positioned"><div class="frame" id="frame"></div></div>
+</div>
+</main>
+</div>
+<div id="fullView" class="fullscreen-view hidden"><img id="fullImage" alt="Fullscreen screen preview"><button class="exit" id="exitFull">✕ Exit fullscreen</button></div>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id);
+const state={src:null,naturalW:0,naturalH:0,scale:1,rotation:0,x:0,y:0,locked:false,frameW:1920,frameH:1080,drag:null};
+const stage=$('stage'),inner=$('stageInner'),art=$('art'),frame=$('frame');
+function setProfile(v){let sizes={desktop:[1920,1080],phone:[1080,2340],tablet:[1600,1200],square:[1200,1200]};if(sizes[v]){state.frameW=sizes[v][0];state.frameH=sizes[v][1];$('fw').value=state.frameW;$('fh').value=state.frameH}layout()}
+function dimensions(){return {w:Math.max(1,+$('fw').value||1920),h:Math.max(1,+$('fh').value||1080)}}
+function layout(){if(!state.src)return;let d=dimensions();state.frameW=d.w;state.frameH=d.h;
+const maxW=Math.max(100,stage.clientWidth*.88),maxH=Math.max(100,stage.clientHeight*.86),frameScale=Math.min(maxW/d.w,maxH/d.h);
+let fw=d.w*frameScale,fh=d.h*frameScale;
+inner.style.width=fw+'px';inner.style.height=fh+'px';frame.style.width=fw+'px';frame.style.height=fh+'px';
+frame.style.display=$('showFrame').checked?'block':'none';frame.style.boxShadow=$('dimOutside').checked?'0 0 0 9999px #0008':'none';
+let rotated=state.rotation%180!==0,iw=state.naturalW*state.scale*frameScale,ih=state.naturalH*state.scale*frameScale;
+art.style.width=state.naturalW+'px';art.style.height=state.naturalH+'px';art.style.maxWidth='none';art.style.maxHeight='none';
+art.style.width=(state.naturalW*state.scale)+'px';art.style.height=(state.naturalH*state.scale)+'px';
+art.style.position='absolute';art.style.left='50%';art.style.top='50%';art.style.transform='translate(calc(-50% + '+(state.x*frameScale)+'px),calc(-50% + '+(state.y*frameScale)+'px)) rotate('+state.rotation+'deg)';
+inner.style.overflow='visible';
+$('imageInfo').textContent=state.naturalW+' × '+state.naturalH+' px';
+$('scaleVal').textContent=Math.round(state.scale*100)+'%';$('rotationVal').textContent=Math.round(state.rotation)+'°';
+$('posX').value=Math.max(-2000,Math.min(2000,state.x));$('posY').value=Math.max(-2000,Math.min(2000,state.y));$('xVal').textContent=Math.round(state.x);$('yVal').textContent=Math.round(state.y);
+$('scale').value=Math.max(5,Math.min(500,state.scale*100));$('rotation').value=state.rotation;
+$('lockState').textContent=state.locked?'🔒 Locked':'Unlocked · drag to move';$('lockState').className=state.locked?'locked':'';
+$('lock').textContent=state.locked?'🔒 Unlock':'🔓 Lock';$('status').textContent=state.locked?'Image position locked':('Frame '+d.w+' × '+d.h+' · image '+state.naturalW+' × '+state.naturalH);
+}
+function loadFile(file){if(!file||!file.type.startsWith('image/'))return;let url=URL.createObjectURL(file),im=new Image();im.onload=()=>{if(state.src)URL.revokeObjectURL(state.src);state.src=url;state.naturalW=im.naturalWidth;state.naturalH=im.naturalHeight;state.scale=1;state.rotation=0;state.x=0;state.y=0;state.locked=false;art.src=url;$('empty').classList.add('hidden');inner.classList.remove('hidden');if($('fitImage').checked)fitImage();layout()};im.src=url}
+function fitImage(){let d=dimensions();let rotated=state.rotation%180!==0;let w=rotated?state.naturalH:state.naturalW,h=rotated?state.naturalW:state.naturalH;state.scale=Math.min(d.w/w,d.h/h);state.x=0;state.y=0}
+$('open').onclick=$('choose').onclick=()=>$('file').click();$('file').onchange=e=>{loadFile(e.target.files[0]);e.target.value=''};
+$('profile').onchange=e=>setProfile(e.target.value);$('fw').onchange=()=>{$('profile').value='custom';layout()};$('fh').onchange=()=>{$('profile').value='custom';layout()};
+$('scale').oninput=e=>{state.scale=+e.target.value/100;layout()};$('rotation').oninput=e=>{state.rotation=+e.target.value;layout()};
+$('posX').oninput=e=>{state.x=+e.target.value;layout()};$('posY').oninput=e=>{state.y=+e.target.value;layout()};
+$('smaller').onclick=()=>{state.scale=Math.max(.05,state.scale*.9);layout()};$('bigger').onclick=()=>{state.scale=Math.min(5,state.scale*1.1);layout()};
+$('rotateLeft').onclick=()=>{state.rotation-=90;layout()};$('rotateRight').onclick=()=>{state.rotation+=90;layout()};
+$('center').onclick=()=>{state.x=0;state.y=0;layout()};
+$('lock').onclick=()=>{state.locked=!state.locked;layout()};
+$('showFrame').onchange=layout;$('dimOutside').onchange=layout;$('fitImage').onchange=()=>{if($('fitImage').checked)fitImage();layout()};
+inner.addEventListener('pointerdown',e=>{if(state.locked||!state.src)return;state.drag={x:e.clientX,y:e.clientY,ox:state.x,oy:state.y};inner.setPointerCapture(e.pointerId)});
+inner.addEventListener('pointermove',e=>{if(!state.drag)return;let r=inner.getBoundingClientRect(),d=dimensions(),factor=r.width/d.w;state.x=state.drag.ox+(e.clientX-state.drag.x)/factor;state.y=state.drag.oy+(e.clientY-state.drag.y)/factor;layout()});
+inner.addEventListener('pointerup',()=>state.drag=null);inner.addEventListener('pointercancel',()=>state.drag=null);
+stage.addEventListener('dragover',e=>{e.preventDefault();stage.classList.add('dragover')});stage.addEventListener('dragleave',()=>stage.classList.remove('dragover'));stage.addEventListener('drop',e=>{e.preventDefault();stage.classList.remove('dragover');loadFile(e.dataTransfer.files[0])});
+function enterFullscreen(){if(!state.src)return;let d=dimensions();let full=$('fullView'),img=$('fullImage');img.src=state.src;let vw=window.innerWidth,vh=window.innerHeight,frameScale=Math.min(vw/d.w,vh/d.h);let w=state.naturalW*state.scale*frameScale,h=state.naturalH*state.scale*frameScale;img.style.width=w+'px';img.style.height=h+'px';img.style.transform='translate('+state.x*frameScale+'px,'+state.y*frameScale+'px) rotate('+state.rotation+'deg)';img.style.transformOrigin='center center';full.classList.remove('hidden');document.body.classList.add('fullscreen');if(full.requestFullscreen)full.requestFullscreen().catch(()=>{})}
+function exitFullscreen(){if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});$('fullView').classList.add('hidden');document.body.classList.remove('fullscreen')}
+$('goFull').onclick=enterFullscreen;$('exitFull').onclick=exitFullscreen;document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&& !$('fullView').classList.contains('hidden'))exitFullscreen()});document.addEventListener('keydown',e=>{if(e.key==='Escape')exitFullscreen()});
+window.addEventListener('resize',()=>{layout();if(!$('fullView').classList.contains('hidden'))enterFullscreen()});
+setProfile('desktop');
+})();
+</script>
+</body></html>
