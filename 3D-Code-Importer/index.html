@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>3D Code Importer</title>
+<style>
+:root{color-scheme:dark;--bg:#101116;--panel:#191b23;--line:#30333f;--text:#f1f1f5;--muted:#a5a7b3;--accent:#a78bfa}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px system-ui,Arial,sans-serif}
+header{height:58px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;border-bottom:1px solid var(--line);background:#151720}
+.brand{font-weight:750;font-size:16px}.brand span{color:var(--accent)}
+main{display:grid;grid-template-columns:minmax(290px,370px) 1fr;min-height:calc(100vh - 58px)}
+aside{padding:16px;border-right:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column;gap:12px}
+h2{font-size:15px;margin:0 0 2px}p{margin:0;color:var(--muted);line-height:1.45}
+textarea{width:100%;height:360px;resize:vertical;background:#0d0e13;color:#d9d5e8;border:1px solid var(--line);border-radius:9px;padding:12px;font:12px/1.5 ui-monospace,Consolas,monospace;outline:none}
+textarea:focus{border-color:var(--accent)}
+button{border:1px solid var(--line);background:#252835;color:var(--text);border-radius:8px;padding:10px 12px;font-weight:650;cursor:pointer}
+button.primary{background:#7654cf;border-color:#7654cf;color:white}button:hover{filter:brightness(1.15)}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.actions button{flex:1}
+.status{min-height:36px;padding:9px 10px;background:#11131a;border:1px solid var(--line);border-radius:8px;color:var(--muted);font-size:12px}
+.viewer{position:relative;min-height:600px;background:radial-gradient(ellipse at center,#252632,#111218 70%);overflow:hidden}
+#viewport{position:absolute;inset:0}.toolbar{position:absolute;top:14px;left:14px;display:flex;gap:8px;z-index:2}.toolbar button{background:#191b23dd}
+.hint{position:absolute;bottom:14px;left:14px;color:#a8a8b6;background:#191b23cc;padding:8px 10px;border-radius:7px;font-size:12px;pointer-events:none}
+@media(max-width:800px){main{grid-template-columns:1fr}.viewer{min-height:55vh;order:1}aside{order:2;border-right:0;border-top:1px solid var(--line)}textarea{height:260px}}
+</style>
+</head>
+<body>
+<header><div class="brand"><span>3D</span> Code Importer</div><div style="color:#a5a7b3;font-size:12px">Ikirumi Stuff · Model Lab</div></header>
+<main>
+<aside>
+  <div><h2>Import model code</h2><p>Paste model code from ChatGPT. The importer builds the shapes in the 3D viewport.</p></div>
+  <textarea id="code" spellcheck="false"></textarea>
+  <div class="actions">
+    <button class="primary" id="import">Import model</button>
+    <button id="example">Load example</button>
+  </div>
+  <div class="actions">
+    <button id="glb">Export GLB</button>
+    <button id="reset">Reset view</button>
+  </div>
+  <div class="status" id="status">Ready. Load the example or paste model code.</div>
+  <p style="font-size:12px">Code format: JSON with a <b>parts</b> array. Supported shapes: box, sphere, cylinder and cone. Each part can set position, rotation, scale, color and low-poly segment counts.</p>
+  <p style="font-size:12px">FBX: export GLB, open it in Blender, then use File → Export → FBX.</p>
+</aside>
+<section class="viewer">
+  <div id="viewport"></div>
+  <div class="toolbar"><button id="grid">Toggle grid</button><button id="wire">Toggle wireframe</button></div>
+  <div class="hint">Left-drag: rotate · Right-drag: pan · Scroll: zoom</div>
+</section>
+</main>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.161.0/build/three.module.js';
+import { OrbitControls } from 'https://cdn.jsdelivr.net/npm/three@0.161.0/examples/jsm/controls/OrbitControls.js';
+import { GLTFExporter } from 'https://cdn.jsdelivr.net/npm/three@0.161.0/examples/jsm/exporters/GLTFExporter.js';
+
+const example = {
+  "name": "Box with Low Poly Sphere",
+  "parts": [
+    {
+      "type": "box",
+      "name": "Base Box",
+      "position": [0, 0.5, 0],
+      "scale": [2, 1, 2],
+      "color": "#8b8b98"
+    },
+    {
+      "type": "sphere",
+      "name": "Low Poly Sphere",
+      "position": [0, 1.65, 0],
+      "scale": [0.7, 0.7, 0.7],
+      "color": "#a78bfa",
+      "widthSegments": 8,
+      "heightSegments": 6
+    }
+  ]
+};
+
+const codeEl = document.querySelector('#code');
+const statusEl = document.querySelector('#status');
+const setStatus = (s) => statusEl.textContent = s;
+codeEl.value = JSON.stringify(example, null, 2);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#171820');
+const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 1000);
+camera.position.set(5, 4, 7);
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.querySelector('#viewport').appendChild(renderer.domElement);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.target.set(0, 1, 0);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x45404e, 2));
+const key = new THREE.DirectionalLight(0xffffff, 2.4);
+key.position.set(5, 8, 5); key.castShadow = true; scene.add(key);
+const fill = new THREE.DirectionalLight(0xaaaaff, 0.7);
+fill.position.set(-5, 3, -4); scene.add(fill);
+
+const grid = new THREE.GridHelper(20,20,0x626276,0x343642);
+scene.add(grid);
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(200,200),new THREE.ShadowMaterial({opacity:.18}));
+ground.rotation.x=-Math.PI/2; ground.position.y=-.015; ground.receiveShadow=true; scene.add(ground);
+const modelRoot = new THREE.Group(); scene.add(modelRoot);
+let wireframe = false;
+
+function vector(value, fallback, label) {
+  if (value === undefined) return fallback;
+  if (!Array.isArray(value) || value.length !== 3 || !value.every(Number.isFinite)) throw new Error(label+' must be an array of 3 numbers');
+  return new THREE.Vector3(...value);
+}
+function buildPart(part) {
+  if (!part || typeof part !== 'object') throw new Error('Each part must be an object');
+  const p = vector(part.position, new THREE.Vector3(), 'position');
+  const s = vector(part.scale, new THREE.Vector3(1,1,1), 'scale');
+  const r = vector(part.rotation, new THREE.Vector3(), 'rotation');
+  let geometry;
+  const ws = Math.max(3, Math.min(64, Math.floor(part.widthSegments ?? 8)));
+  const hs = Math.max(2, Math.min(64, Math.floor(part.heightSegments ?? 6)));
+  switch ((part.type || '').toLowerCase()) {
+    case 'box': geometry = new THREE.BoxGeometry(1,1,1); break;
+    case 'sphere': geometry = new THREE.SphereGeometry(.5,ws,hs); break;
+    case 'cylinder': geometry = new THREE.CylinderGeometry(.5,.5,1,ws); break;
+    case 'cone': geometry = new THREE.ConeGeometry(.5,1,ws); break;
+    default: throw new Error('Unsupported shape "'+part.type+'". Use box, sphere, cylinder or cone.');
+  }
+  const material = new THREE.MeshStandardMaterial({
+    color: part.color || '#aaaaaa',
+    roughness: Number.isFinite(part.roughness) ? Math.max(0,Math.min(1,part.roughness)) : .78,
+    metalness: Number.isFinite(part.metalness) ? Math.max(0,Math.min(1,part.metalness)) : 0,
+    flatShading: part.flatShading ?? (part.type === 'sphere')
+  });
+  material.wireframe = wireframe;
+  const mesh = new THREE.Mesh(geometry,material);
+  mesh.name = String(part.name || part.type || 'Part');
+  mesh.position.copy(p); mesh.scale.copy(s);
+  mesh.rotation.set(THREE.MathUtils.degToRad(r.x),THREE.MathUtils.degToRad(r.y),THREE.MathUtils.degToRad(r.z));
+  mesh.castShadow = true; mesh.receiveShadow = true;
+  return mesh;
+}
+function importModel() {
+  try {
+    const data = JSON.parse(codeEl.value);
+    if (!data || !Array.isArray(data.parts)) throw new Error('Code must contain a "parts" array.');
+    if (data.parts.length > 1000) throw new Error('Maximum 1000 parts per model.');
+    const newRoot = new THREE.Group();
+    newRoot.name = String(data.name || 'Imported Model');
+    for (const part of data.parts) newRoot.add(buildPart(part));
+    scene.remove(modelRoot);
+    modelRoot.clear();
+    modelRoot.add(...newRoot.children);
+    modelRoot.name = newRoot.name;
+    setStatus('Imported "'+modelRoot.name+'" · '+modelRoot.children.length+' parts');
+  } catch (e) { setStatus('Import error: '+e.message); }
+}
+document.querySelector('#import').addEventListener('click', importModel);
+document.querySelector('#example').addEventListener('click',()=>{codeEl.value=JSON.stringify(example,null,2);importModel();});
+document.querySelector('#reset').addEventListener('click',()=>{camera.position.set(5,4,7);controls.target.set(0,1,0);controls.update();});
+document.querySelector('#grid').addEventListener('click',()=>grid.visible=!grid.visible);
+document.querySelector('#wire').addEventListener('click',()=>{
+  wireframe=!wireframe;
+  modelRoot.traverse(o=>{if(o.isMesh){o.material.wireframe=wireframe;o.material.needsUpdate=true;}});
+});
+document.querySelector('#glb').addEventListener('click',()=>{
+  if (!modelRoot.children.length) {setStatus('Nothing to export. Import a model first.');return;}
+  const exporter = new GLTFExporter();
+  exporter.parse(modelRoot, result=>{
+    const blob = new Blob([result],{type:'model/gltf-binary'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');a.href=url;
+    a.download=(modelRoot.name || 'model').replace(/[^a-z0-9-_]/gi,'_')+'.glb';
+    a.click();URL.revokeObjectURL(url);setStatus('GLB export complete.');
+  }, error=>setStatus('Export failed: '+error.message), {binary:true});
+});
+function resize(){
+  const el=document.querySelector('#viewport');
+  const w=el.clientWidth,h=el.clientHeight;
+  if(!w||!h)return;
+  camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false);
+}
+new ResizeObserver(resize).observe(document.querySelector('#viewport'));resize();
+function animate(){requestAnimationFrame(animate);controls.update();renderer.render(scene,camera);}
+animate();
+importModel();
+</script>
+</body>
+</html>
