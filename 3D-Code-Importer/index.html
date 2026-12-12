@@ -39,7 +39,7 @@ button.primary{background:#7654cf;border-color:#7654cf;color:white}button:hover{
     <button id="reset">Reset view</button>
   </div>
   <div class="status" id="status">Ready. Load the example or paste model code.</div>
-  <p style="font-size:12px">Code format: JSON with a <b>parts</b> array. Supported shapes: box, sphere, cylinder and cone. Each part can set position, rotation, scale, color and low-poly segment counts.</p>
+  <p style="font-size:12px">New compact format: <b>CHARACTER/1</b> plus short settings. JSON is still supported.</p>
   <p style="font-size:12px">FBX: export GLB, open it in Blender, then use File → Export → FBX.</p>
 </aside>
 <section class="viewer">
@@ -56,7 +56,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'https://cdn.jsdelivr.net/npm/three@0.161.0/examples/jsm/controls/OrbitControls.js';
 import { GLTFExporter } from 'https://cdn.jsdelivr.net/npm/three@0.161.0/examples/jsm/exporters/GLTFExporter.js';
 
-const example = {
+const example = `CHARACTER/1\ntype=bat\nname=Bats\nfur=#FFE39F\ndark=#292733\ncoat=#393542\naccent=#9A75CE\ninner=#B77E9D\ninjury=left`;\n/*const example = {
   "name": "Box with Low Poly Sphere",
   "parts": [
     {
@@ -81,7 +81,7 @@ const example = {
 const codeEl = document.querySelector('#code');
 const statusEl = document.querySelector('#status');
 const setStatus = (s) => statusEl.textContent = s;
-codeEl.value = JSON.stringify(example, null, 2);
+codeEl.value = example;
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color('#171820');
@@ -144,9 +144,32 @@ function buildPart(part) {
   mesh.castShadow = true; mesh.receiveShadow = true;
   return mesh;
 }
+
+function compileCompactCode(source){
+ const lines=source.split(/\\r?\\n/).map(v=>v.trim()).filter(Boolean);
+ if(lines.shift()!=="CHARACTER/1")throw Error("Unknown model format");
+ const cfg={};for(const l of lines){const i=l.indexOf("=");if(i<1)throw Error("Use setting=value");cfg[l.slice(0,i).toLowerCase()]=l.slice(i+1)}
+ if(cfg.type!=="bat")throw Error("type must be bat");
+ const p=[],fur=cfg.fur||"#FFE39F",dark=cfg.dark||"#292733",coat=cfg.coat||"#393542",accent=cfg.accent||"#9A75CE",inner=cfg.inner||"#B77E9D";
+ const a=(type,name,x,y,z,sx,sy,sz,color,rz=0)=>p.push({type,name,position:[x,y,z],scale:[sx,sy,sz],color,rotation:[0,0,rz]});
+ const b=(n,x,y,z,sx,sy,sz,c)=>a("sphere",n,x,y,z,sx,sy,sz,c),q=(n,x,y,z,sx,sy,sz,c,r=0)=>a("box",n,x,y,z,sx,sy,sz,c,r),t=(n,x,y,z,sx,sy,sz,c,r=0)=>a("cylinder",n,x,y,z,sx,sy,sz,c,r);
+ b("Head",0,3.35,0,.55,.66,.48,fur);b("Muzzle",0,3.12,.34,.34,.23,.23,fur);b("Nose",0,3.29,.57,.075,.05,.04,dark);
+ q("Mouth",0,3.02,.48,.15,.02,.02,dark);
+ for(const s of [-1,1]){b("Eye socket",s*.22,3.48,.38,.16,.12,.08,dark);b("Eye",s*.22,3.48,.445,.105,.075,.035,"#E8D9FF");b("Pupil",s*.22,3.48,.476,.04,.065,.02,"#241D32");b("Eye shine",s*.245,3.51,.494,.02,.02,.01,"#FFFFFF");a("cone","Bat ear",s*.37,3.99,-.01,.2,.75,.16,dark,s*10);a("cone","Ear inner",s*.37,3.99,.08,.105,.55,.035,inner,s*10);b("Ear root",s*.37,3.72,0,.18,.15,.16,dark)}
+ b("Neck",0,2.84,0,.24,.28,.23,fur);q("Torso",0,2.32,0,.82,1.05,.5,coat);q("Shirt",0,2.35,.27,.38,.77,.08,"#171720");
+ q("Jacket L",-.23,2.36,.3,.24,.78,.12,"#514B60",5);q("Jacket R",.23,2.36,.3,.24,.78,.12,"#514B60",-5);q("Collar L",-.14,2.77,.34,.2,.22,.1,"#777083",-22);q("Collar R",.14,2.77,.34,.2,.22,.1,"#777083",22);
+ q("Scarf",0,2.83,.04,.58,.16,.52,"#8E5B9F");q("Scarf tail",-.25,2.59,.34,.14,.4,.08,"#A977B6",12);q("Chest strap",.1,2.38,.39,.08,.78,.04,dark,-14);q("Chest emblem",-.22,2.55,.39,.14,.16,.035,accent);
+ q("Belt",0,1.86,0,.9,.15,.58,dark);q("Buckle",0,1.86,.31,.19,.13,.04,"#C1B4D3");
+ for(const s of [-1,1]){q("Belt pouch",s*.35,1.8,.27,.2,.22,.14,coat);b("Shoulder",s*.58,2.64,0,.24,.25,.25,coat);t("Upper arm",s*.68,2.38,0,.15,.58,.15,fur,s*18);b("Elbow",s*.79,2.1,0,.14,.14,.14,fur);t("Forearm",s*.84,1.88,.01,.13,.42,.13,fur,s*8);b("Hand",s*.86,1.62,.04,.13,.14,.12,fur);q("Glove",s*.86,1.62,.08,.22,.15,.15,dark);q("Wrist band",s*.84,1.75,0,.23,.09,.2,accent);
+ t("Thigh",s*.23,1.2,0,.22,.76,.23,coat);b("Knee",s*.23,.82,.12,.19,.17,.13,"#555064");q("Knee guard",s*.23,.84,.22,.23,.15,.055,accent);t("Shin",s*.23,.48,.01,.16,.58,.17,dark);q("Shin plate",s*.23,.5,.15,.2,.32,.05,"#514B60");t("Boot",s*.23,.19,.07,.21,.31,.24,dark);q("Boot toe",s*.23,.08,.2,.29,.14,.39,dark);q("Boot sole",s*.23,.025,.2,.31,.04,.41,accent)}
+ for(const s of [-1,1]){const hurt=(cfg.injury||"left")===(s<0?"left":"right");q("Wing membrane",s*1.05,2.83,-.22,1.12,1.02,.065,"#38303F",s*18);q("Wing upper",s*1.27,3.22,-.24,.76,.48,.07,"#514052",s*26);q("Wing lower",s*1.23,2.48,-.24,.76,.42,.07,"#2A2533",-s*18);t("Wing bone",s*1.03,2.88,-.12,.035,1.36,.035,"#B7A2C9",s*25);t("Wing finger A",s*1.52,2.94,-.12,.027,.9,.027,"#B7A2C9",s*55);t("Wing finger B",s*1.45,3.18,-.12,.022,.62,.022,"#B7A2C9",s*48);if(hurt)q("Torn wing",s*1.65,2.7,-.08,.28,.23,.09,"#17151D",s*20)}
+ q("Zipper",0,2.36,.395,.022,.62,.018,"#B5A5C8");
+ return{name:cfg.name||"Bats",parts:p};
+}
+
 function importModel() {
   try {
-    const data = JSON.parse(codeEl.value);
+    const src=codeEl.value.trim();\n    const data=src.startsWith('CHARACTER/1')?compileCompactCode(src):JSON.parse(src);
     if (!data || !Array.isArray(data.parts)) throw new Error('Code must contain a "parts" array.');
     if (data.parts.length > 1000) throw new Error('Maximum 1000 parts per model.');
     const newRoot = new THREE.Group();
@@ -159,7 +182,7 @@ function importModel() {
   } catch (e) { setStatus('Import error: '+e.message); }
 }
 document.querySelector('#import').addEventListener('click', importModel);
-document.querySelector('#example').addEventListener('click',()=>{codeEl.value=JSON.stringify(example,null,2);importModel();});
+document.querySelector('#example').addEventListener('click',()=>{codeEl.value=example;importModel();});
 document.querySelector('#reset').addEventListener('click',()=>{camera.position.set(5,4,7);controls.target.set(0,1,0);controls.update();});
 document.querySelector('#grid').addEventListener('click',()=>grid.visible=!grid.visible);
 document.querySelector('#wire').addEventListener('click',()=>{
