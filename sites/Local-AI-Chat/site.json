@@ -1,0 +1,8 @@
+{
+  "name": "Local AI Chat",
+  "description": "A private AI chat that runs locally in your browser with WebGPU. No account or API key.",
+  "category": "AI & Tools",
+  "icon": "✳",
+  "tags": ["AI", "Chat", "Local AI", "WebGPU", "Private"],
+  "image": ""
+}
