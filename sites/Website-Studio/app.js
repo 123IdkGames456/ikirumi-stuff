@@ -170,6 +170,7 @@ $("canvasWrap").addEventListener("drop",e=>{e.preventDefault();$("canvasWrap").c
 document.querySelectorAll(".viewport-button").forEach(b=>b.onclick=()=>{viewport=b.dataset.viewport;document.querySelectorAll(".viewport-button").forEach(x=>x.classList.toggle("active",x===b));render()});
 $("zoomIn").onclick=()=>{zoom=Math.min(130,zoom+10);render()};$("zoomOut").onclick=()=>{zoom=Math.max(50,zoom-10);render()};
 $("undoBtn").onclick=undo;$("redoBtn").onclick=redo;
+$("blueprintBtn").onclick=()=>{$("blueprintDrawer").hidden=false;setTab("elements")};
 $("previewBtn").onclick=()=>{preview=!preview;$("previewBtn").textContent=preview?"Back to editor":"Preview";$("canvasPage").style.pointerEvents=preview?"auto":"auto";$("canvasPage").classList.toggle("preview-mode",preview);selectedId=null;render();toast(preview?"Preview mode":"Editor mode")};
 $("exportBtn").onclick=openExport;$("closeExport").onclick=closeExport;$("exportModal").addEventListener("click",e=>{if(e.target===$("exportModal"))closeExport()});
 $("downloadHtml").onclick=()=>{exportHTML();closeExport();toast("Website HTML exported")};$("downloadProject").onclick=()=>{exportProject();closeExport();toast("Project backup exported")};$("importProjectBtn").onclick=()=>{$("importFile").click();closeExport()};$("importFile").onchange=e=>{if(e.target.files[0])importProject(e.target.files[0]);e.target.value=""};
