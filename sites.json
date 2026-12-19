@@ -1,5 +1,5 @@
 {
-  "version": 35,
+  "version": 36,
   "files": [],
   "sites": [
     "Natural-TTS",
@@ -26,6 +26,7 @@
     "Unity-WebGL-Player",
     "Emulator-Gallery",
     "3D-Code-Importer",
-    "sites/Local-AI-Chat"
+    "sites/Local-AI-Chat",
+    "sites/Website-Studio"
   ]
 }
