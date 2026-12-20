@@ -32,45 +32,60 @@
 </aside>
 </div></main>
 <script>
-(()=>{
-const el=id=>document.getElementById(id),file=el('file'),original=el('original'),result=el('result'),octx=original.getContext('2d',{willReadFrequently:true}),rctx=result.getContext('2d',{willReadFrequently:true});
-let imageData=null,w=0,h=0,output=null,baseName='image';
+(()=> {
+const el=id=>document.getElementById(id);
+const file=el('file'),original=el('original'),result=el('result');
+const octx=original.getContext('2d',{willReadFrequently:true});
+const rctx=result.getContext('2d',{willReadFrequently:true});
+let imageData=null,w=0,h=0,output=null,baseName='image',loadToken=0;
 function say(message){el('status').textContent=message}
 function enable(ok){['apply','bw','download'].forEach(id=>el(id).disabled=!ok)}
 function showCanvases(){original.hidden=false;result.hidden=false;el('originalEmpty').hidden=true;el('resultEmpty').hidden=true}
-file.addEventListener('change',()=>{
- const chosen=file.files&&file.files[0];if(!chosen)return;
- say('Reading image…');enable(false);
- const reader=new FileReader();
- reader.onerror=()=>say('Could not read this file. Try a PNG or JPG image.');
- reader.onload=()=>{
-  const img=new Image();
-  img.onerror=()=>say('This image format could not be decoded by your browser. Try PNG or JPG.');
-  img.onload=()=>{
-   try{
-    if(!img.naturalWidth||!img.naturalHeight)throw Error('Image has no readable dimensions.');
-    if(img.naturalWidth*img.naturalHeight>16000000)throw Error('Image is too large (maximum 16 megapixels).');
-    w=img.naturalWidth;h=img.naturalHeight;
-    original.width=result.width=w;original.height=result.height=h;
-    octx.clearRect(0,0,w,h);octx.drawImage(img,0,0,w,h);
-    imageData=octx.getImageData(0,0,w,h);baseName=(chosen.name||'image').replace(/\.[^.]+$/,'');
-    showCanvases();enable(true);makeOutline();say('Loaded '+w+' × '+h+' image. Preview is ready.');
-   }catch(error){say(error.message||'Could not prepare image.')}
-  };
-  img.src=reader.result;
+function loadChosenFile(chosen){
+ if(!chosen){say('No file selected.');return}
+ const token=++loadToken;
+ say('Opening '+chosen.name+'…');enable(false);
+ imageData=null;output=null;
+ const objectUrl=URL.createObjectURL(chosen);
+ const img=new Image();
+ img.onload=()=>{
+  if(token!==loadToken){URL.revokeObjectURL(objectUrl);return}
+  try{
+   if(!img.naturalWidth||!img.naturalHeight)throw Error('The selected file has no readable image dimensions.');
+   if(img.naturalWidth*img.naturalHeight>16000000)throw Error('Image is too large (maximum 16 megapixels).');
+   w=img.naturalWidth;h=img.naturalHeight;
+   original.width=result.width=w;original.height=result.height=h;
+   octx.clearRect(0,0,w,h);octx.drawImage(img,0,0,w,h);
+   imageData=octx.getImageData(0,0,w,h);
+   baseName=(chosen.name||'image').replace(/\.[^.]+$/,'')||'image';
+   showCanvases();enable(true);makeOutline();
+   say('Image loaded successfully: '+w+' × '+h+'.');
+  }catch(error){say('Could not display image: '+(error.message||'unknown error'));enable(false)}
+  URL.revokeObjectURL(objectUrl);
  };
- reader.readAsDataURL(chosen);
-});
+ img.onerror=()=>{
+  if(token===loadToken)say('This file could not be opened as an image. Try saving it as PNG or JPG and choosing it again.');
+  URL.revokeObjectURL(objectUrl);
+ };
+ img.src=objectUrl;
+}
+file.addEventListener('change',()=>loadChosenFile(file.files&&file.files[0]));
 function makeOutline(){
  if(!imageData)return;
- const src=imageData.data,tol=Number(el('tolerance').value),radius=Number(el('thickness').value),rgb=el('color').value.match(/[0-9a-f]{2}/gi).map(v=>parseInt(v,16)),n=w*h,mask=new Uint8Array(n),alpha=new Uint8Array(n);
- for(let i=0;i<n;i++){let p=i*4;alpha[i]=src[p+3];if(!alpha[i])continue;let dr=src[p]-rgb[0],dg=src[p+1]-rgb[1],db=src[p+2]-rgb[2];if(Math.sqrt(dr*dr+dg*dg+db*db)<=tol)mask[i]=1}
- const grown=mask.slice(),offsets=[];
- for(let dy=-radius;dy<=radius;dy++)for(let dx=-radius;dx<=radius;dx++)if(dx*dx+dy*dy<=radius*radius)offsets.push([dx,dy]);
- for(let y=0;y<h;y++)for(let x=0;x<w;x++){let i=y*w+x;if(!mask[i])continue;for(const [dx,dy] of offsets){let xx=x+dx,yy=y+dy;if(xx<0||yy<0||xx>=w||yy>=h)continue;let k=yy*w+xx;if(alpha[k])grown[k]=1}}
- const out=new ImageData(new Uint8ClampedArray(src),w,h);let changed=0;
- for(let i=0;i<n;i++)if(grown[i]&&!mask[i]){let p=i*4;out.data[p]=rgb[0];out.data[p+1]=rgb[1];out.data[p+2]=rgb[2];changed++}
- output=out;rctx.putImageData(out,0,0);el('tolOut').value=tol;el('thickOut').value=radius+' px';say('Outline preview updated · '+changed.toLocaleString()+' pixels thickened.');
+ try{
+  const src=imageData.data,tol=Number(el('tolerance').value),radius=Number(el('thickness').value);
+  const rgb=el('color').value.match(/[0-9a-f]{2}/gi).map(v=>parseInt(v,16));
+  const n=w*h,mask=new Uint8Array(n),alpha=new Uint8Array(n);
+  for(let i=0;i<n;i++){const p=i*4;alpha[i]=src[p+3];if(!alpha[i])continue;const dr=src[p]-rgb[0],dg=src[p+1]-rgb[1],db=src[p+2]-rgb[2];if(Math.sqrt(dr*dr+dg*dg+db*db)<=tol)mask[i]=1}
+  const grown=mask.slice(),offsets=[];
+  for(let dy=-radius;dy<=radius;dy++)for(let dx=-radius;dx<=radius;dx++)if(dx*dx+dy*dy<=radius*radius)offsets.push([dx,dy]);
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x;if(!mask[i])continue;for(const [dx,dy] of offsets){const xx=x+dx,yy=y+dy;if(xx<0||yy<0||xx>=w||yy>=h)continue;const k=yy*w+xx;if(alpha[k])grown[k]=1}}
+  const out=new ImageData(new Uint8ClampedArray(src),w,h);let changed=0;
+  for(let i=0;i<n;i++)if(grown[i]&&!mask[i]){const p=i*4;out.data[p]=rgb[0];out.data[p+1]=rgb[1];out.data[p+2]=rgb[2];changed++}
+  output=out;rctx.putImageData(out,0,0);
+  el('tolOut').value=tol;el('thickOut').value=radius+' px';
+  say('Ready · '+changed.toLocaleString()+' pixels thickened.');
+ }catch(error){say('Preview error: '+(error.message||'could not process this image'))}
 }
 function blackWhite(){
  if(!imageData)return;
@@ -81,9 +96,11 @@ function blackWhite(){
 function download(){
  if(!output)return;
  const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;canvas.getContext('2d').putImageData(output,0,0);
- canvas.toBlob(blob=>{if(!blob){say('Could not export PNG.');return}const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=baseName+'-edited.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);say('PNG exported at '+w+' × '+h+'.'},'image/png');
+ canvas.toBlob(blob=>{if(!blob){say('Could not export PNG.');return}const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=baseName+'-edited.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);say('PNG exported.');},'image/png');
 }
-el('apply').addEventListener('click',makeOutline);el('bw').addEventListener('click',blackWhite);el('download').addEventListener('click',download);
+el('apply').addEventListener('click',makeOutline);
+el('bw').addEventListener('click',blackWhite);
+el('download').addEventListener('click',download);
 ['color','tolerance','thickness'].forEach(id=>el(id).addEventListener('input',()=>{if(imageData)makeOutline()}));
 })();
 </script></body></html>
