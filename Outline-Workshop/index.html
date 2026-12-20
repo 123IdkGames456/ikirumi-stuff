@@ -18,17 +18,18 @@
 <div class="preview"><h3>ORIGINAL</h3><div class="checker"><div class="empty" id="originalEmpty">Your image appears here</div><canvas id="original" hidden></canvas></div></div>
 <div class="preview"><h3>RESULT</h3><div class="checker"><div class="empty" id="resultEmpty">Your result appears here</div><canvas id="result" hidden></canvas></div></div>
 </div>
-<div class="status" id="status" aria-live="polite">Choose an image to start.</div>
+<div class="status" id="status" aria-live="polite">Choose an image, then convert its non-white pixels to black.</div>
 </section>
 <aside class="panel">
-<h2>Outline settings</h2>
+<h2>Pixel color converter</h2>
+<p>Keep pure white pixels white and turn every other visible pixel solid black.</p>
 <div class="field"><label for="color">Outline color</label><input id="color" type="color" value="#000000"></div>
 <div class="field"><label for="tolerance">Color tolerance <output id="tolOut">35</output></label><input id="tolerance" type="range" min="0" max="180" value="35"></div>
 <div class="field"><label for="thickness">Thickness <output id="thickOut">2 px</output></label><input id="thickness" type="range" min="0" max="16" value="2"></div>
-<button class="btn" id="apply" disabled>Update outline preview</button>
-<button class="btn" id="bw" disabled>Make everything black except white</button>
-<button class="btn primary" id="download" disabled>Export result as PNG</button>
-<p class="note">The black-and-white action keeps pure white pixels white and turns every other visible pixel black. Transparent pixels remain transparent. All processing stays in your browser.</p>
+<button class="btn primary" id="bw" disabled>Turn all non-white pixels black</button>
+<button class="btn" id="apply" disabled>Update outline preview (optional)</button>
+<button class="btn" id="download" disabled>Export result as PNG</button>
+<p class="note">Main action: pure white pixels stay white; every other visible pixel becomes solid black. Transparent pixels remain transparent. Outline thickening is an optional extra. All processing stays in your browser.</p>
 </aside>
 </div></main>
 <script>
@@ -58,7 +59,7 @@ function loadChosenFile(chosen){
    octx.clearRect(0,0,w,h);octx.drawImage(img,0,0,w,h);
    imageData=octx.getImageData(0,0,w,h);
    baseName=(chosen.name||'image').replace(/\.[^.]+$/,'')||'image';
-   showCanvases();enable(true);makeOutline();
+   showCanvases();enable(true);blackWhite();
    say('Image loaded successfully: '+w+' × '+h+'.');
   }catch(error){say('Could not display image: '+(error.message||'unknown error'));enable(false)}
   URL.revokeObjectURL(objectUrl);
