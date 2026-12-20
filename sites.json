@@ -1,5 +1,5 @@
 {
-  "version": 37,
+  "version": 38,
   "files": [],
   "sites": [
     "Natural-TTS",
@@ -28,6 +28,6 @@
     "3D-Code-Importer",
     "sites/Local-AI-Chat",
     "sites/Website-Studio",
-    "Pixel-Outline-Studio"
+    "Outline-Workshop"
   ]
 }
