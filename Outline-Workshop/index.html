@@ -6,102 +6,90 @@
 <title>Ikirumi Outline Workshop</title>
 <style>
 :root{color-scheme:dark;--bg:#111018;--panel:#1d1a27;--line:#ffffff20;--muted:#aaa4b8;--accent:#b49aff;--mint:#83ddc5}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f7f4ff;font:15px system-ui,sans-serif}.wrap{max-width:1100px;margin:auto;padding:25px 16px 50px}header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:22px}h1{font-size:clamp(25px,5vw,38px);margin:0}p{color:var(--muted);line-height:1.5}.layout{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:16px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:16px;min-width:0}.upload{border:1px dashed #8f82b8;border-radius:12px;padding:20px;text-align:center;margin-bottom:16px}.upload input{display:block;margin:14px auto 0;max-width:100%;width:100%;color:var(--muted)}.previews{display:grid;grid-template-columns:1fr 1fr;gap:12px}.preview{min-width:0}.preview h3{font-size:12px;letter-spacing:1px}.checker{min-height:200px;display:grid;place-items:center;overflow:auto;border-radius:10px;padding:10px;background-color:#24212d;background-image:linear-gradient(45deg,#ffffff12 25%,transparent 25%),linear-gradient(-45deg,#ffffff12 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#ffffff12 75%),linear-gradient(-45deg,transparent 75%,#ffffff12 75%);background-size:20px 20px;background-position:0 0,0 10px,10px -10px,-10px 0}.checker canvas{display:block;max-width:100%;max-height:420px;object-fit:contain;image-rendering:pixelated}.empty{color:#928ba0;text-align:center;font-size:13px}.field{margin:16px 0}.field label{display:flex;justify-content:space-between;gap:10px;margin-bottom:7px;color:#ddd7e9}.field input[type=range]{width:100%;accent-color:var(--accent)}.field input[type=color]{width:100%;height:38px;background:none;border:0}.btn{border:1px solid var(--line);background:#302b3d;color:white;border-radius:9px;padding:11px 13px;font-weight:700;cursor:pointer;width:100%;margin-top:8px}.btn.primary{background:var(--accent);color:#17131f;border:0}.btn:disabled{opacity:.4;cursor:not-allowed}.status{font-size:12px;color:var(--mint);min-height:20px;margin-top:12px;overflow-wrap:anywhere}.note{font-size:11px;color:var(--muted)}@media(max-width:760px){.layout{grid-template-columns:1fr}}@media(max-width:520px){.previews{grid-template-columns:1fr}.checker{min-height:150px}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f7f4ff;font:15px system-ui,sans-serif}.wrap{max-width:1100px;margin:auto;padding:25px 16px 50px}header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:22px}h1{font-size:clamp(25px,5vw,38px);margin:0}p{color:var(--muted);line-height:1.5}.layout{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:16px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:16px;min-width:0}.upload{border:1px dashed #8f82b8;border-radius:12px;padding:20px;text-align:center;margin-bottom:16px}.upload input{display:block;margin:14px auto 0;max-width:100%;width:100%;color:var(--muted)}.previews{display:block}.compare-wrap{position:relative;min-height:220px;display:grid;place-items:center;overflow:hidden;border-radius:10px;padding:10px;background:#24212d}.compare-stack{position:relative;display:inline-block;max-width:100%;line-height:0}.compare-stack canvas{display:block;max-width:100%;max-height:65vh;width:auto;height:auto;image-rendering:pixelated}.compare-stack #result{position:absolute;inset:0;clip-path:inset(0 0 0 50%)}.compare-line{position:absolute;top:0;bottom:0;left:50%;width:3px;background:white;box-shadow:0 0 0 1px #111;pointer-events:none}.preview{min-width:0}.preview h3{font-size:12px;letter-spacing:1px}.checker{min-height:200px;display:grid;place-items:center;overflow:auto;border-radius:10px;padding:10px;background-color:#24212d;background-image:linear-gradient(45deg,#ffffff12 25%,transparent 25%),linear-gradient(-45deg,#ffffff12 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#ffffff12 75%),linear-gradient(-45deg,transparent 75%,#ffffff12 75%);background-size:20px 20px;background-position:0 0,0 10px,10px -10px,-10px 0}.checker canvas{display:block;max-width:100%;max-height:420px;object-fit:contain;image-rendering:pixelated}.empty{color:#928ba0;text-align:center;font-size:13px}.field{margin:16px 0}.field label{display:flex;justify-content:space-between;gap:10px;margin-bottom:7px;color:#ddd7e9}.field input[type=range]{width:100%;accent-color:var(--accent)}.field input[type=color]{width:100%;height:38px;background:none;border:0}.btn{border:1px solid var(--line);background:#302b3d;color:white;border-radius:9px;padding:11px 13px;font-weight:700;cursor:pointer;width:100%;margin-top:8px}.btn.primary{background:var(--accent);color:#17131f;border:0}.btn:disabled{opacity:.4;cursor:not-allowed}.status{font-size:12px;color:var(--mint);min-height:20px;margin-top:12px;overflow-wrap:anywhere}.note{font-size:11px;color:var(--muted)}@media(max-width:760px){.layout{grid-template-columns:1fr}}@media(max-width:520px){.compare-wrap{min-height:160px}}
 </style>
 </head>
 <body><main class="wrap">
-<header><div><h1>Ikirumi Outline Workshop</h1><p>Thicken outlines or turn every non-white pixel black. Your canvas size stays the same.</p></div></header>
+<header><div><h1>Ikirumi Outline Workshop</h1><p>Compare the original with your converted image.</p></div></header>
 <div class="layout">
 <section class="panel">
 <div class="upload"><strong>Choose an image</strong><p>PNG, JPG, WebP, GIF, BMP and other browser-supported image formats.</p><input id="file" type="file" accept="image/*"></div>
 <div class="previews">
-<div class="preview"><h3>ORIGINAL</h3><div class="checker"><div class="empty" id="originalEmpty">Your image appears here</div><canvas id="original" hidden></canvas></div></div>
-<div class="preview"><h3>RESULT</h3><div class="checker"><div class="empty" id="resultEmpty">Your result appears here</div><canvas id="result" hidden></canvas></div></div>
+<h3>ORIGINAL / RESULT COMPARISON</h3>
+<div class="compare-wrap"><div class="empty" id="originalEmpty">Your image appears here</div><div class="compare-stack" id="compareStack" hidden><canvas id="original"></canvas><canvas id="result"></canvas><div class="compare-line" id="compareLine"></div></div></div>
+<div class="field"><label for="compare">Move comparison line <output id="compareOut">50%</output></label><input id="compare" type="range" min="0" max="100" value="50"></div>
 </div>
+
 <div class="status" id="status" aria-live="polite">Choose an image, then convert its non-white pixels to black.</div>
 </section>
 <aside class="panel">
 <h2>Pixel color converter</h2>
-<p>Keep pure white pixels white and turn every other visible pixel solid black.</p>
-<div class="field"><label for="color">Outline color</label><input id="color" type="color" value="#000000"></div>
-<div class="field"><label for="tolerance">Color tolerance <output id="tolOut">35</output></label><input id="tolerance" type="range" min="0" max="180" value="35"></div>
-<div class="field"><label for="thickness">Thickness <output id="thickOut">2 px</output></label><input id="thickness" type="range" min="0" max="16" value="2"></div>
-<button class="btn primary" id="bw" disabled>Turn all non-white pixels black</button>
-<button class="btn" id="apply" disabled>Update outline preview (optional)</button>
+<p>Adjust how strongly pixels turn black and how much near-white color is protected.</p>
+<div class="field"><label for="strength">Black conversion <output id="strengthOut">100%</output></label><input id="strength" type="range" min="0" max="100" value="100"></div>
+<div class="field"><label for="whiteness">White protection <output id="whiteOut">0</output></label><input id="whiteness" type="range" min="0" max="255" value="0"></div>
+<button class="btn primary" id="bw" disabled>Apply pixel colors</button>
+<button class="btn" id="fullscreen">Fullscreen</button>
 <button class="btn" id="download" disabled>Export result as PNG</button>
-<p class="note">Main action: pure white pixels stay white; every other visible pixel becomes solid black. Transparent pixels remain transparent. Outline thickening is an optional extra. All processing stays in your browser.</p>
+<p class="note">At 0% black conversion, the image is unchanged. At 100%, every non-protected pixel becomes black. Increase white protection to keep more near-white shades white. At maximum protection, all colors count as white.</p>
 </aside>
 </div></main>
 <script>
-(()=> {
-const el=id=>document.getElementById(id);
-const file=el('file'),original=el('original'),result=el('result');
-const octx=original.getContext('2d',{willReadFrequently:true});
-const rctx=result.getContext('2d',{willReadFrequently:true});
+(()=>{
+const el=id=>document.getElementById(id),file=el('file'),original=el('original'),result=el('result');
+const octx=original.getContext('2d',{willReadFrequently:true}),rctx=result.getContext('2d',{willReadFrequently:true});
 let imageData=null,w=0,h=0,output=null,baseName='image',loadToken=0;
-function say(message){el('status').textContent=message}
-function enable(ok){['apply','bw','download'].forEach(id=>el(id).disabled=!ok)}
-function showCanvases(){original.hidden=false;result.hidden=false;el('originalEmpty').hidden=true;el('resultEmpty').hidden=true}
-function loadChosenFile(chosen){
- if(!chosen){say('No file selected.');return}
- const token=++loadToken;
- say('Opening '+chosen.name+'…');enable(false);
- imageData=null;output=null;
- const objectUrl=URL.createObjectURL(chosen);
- const img=new Image();
+function say(m){el('status').textContent=m}
+function enable(ok){el('bw').disabled=!ok;el('download').disabled=!ok}
+function load(chosen){
+ if(!chosen)return;
+ const token=++loadToken;say('Opening '+chosen.name+'…');enable(false);imageData=null;output=null;
+ const url=URL.createObjectURL(chosen),img=new Image();
  img.onload=()=>{
-  if(token!==loadToken){URL.revokeObjectURL(objectUrl);return}
+  if(token!==loadToken){URL.revokeObjectURL(url);return}
   try{
-   if(!img.naturalWidth||!img.naturalHeight)throw Error('The selected file has no readable image dimensions.');
-   if(img.naturalWidth*img.naturalHeight>16000000)throw Error('Image is too large (maximum 16 megapixels).');
    w=img.naturalWidth;h=img.naturalHeight;
-   original.width=result.width=w;original.height=result.height=h;
-   octx.clearRect(0,0,w,h);octx.drawImage(img,0,0,w,h);
-   imageData=octx.getImageData(0,0,w,h);
-   baseName=(chosen.name||'image').replace(/\.[^.]+$/,'')||'image';
-   showCanvases();enable(true);blackWhite();
-   say('Image loaded successfully: '+w+' × '+h+'.');
-  }catch(error){say('Could not display image: '+(error.message||'unknown error'));enable(false)}
-  URL.revokeObjectURL(objectUrl);
+   if(!w||!h)throw Error('Image dimensions could not be read.');
+   if(w*h>16000000)throw Error('Maximum image size is 16 megapixels.');
+   original.width=result.width=w;original.height=result.height=h;octx.clearRect(0,0,w,h);octx.drawImage(img,0,0);
+   imageData=octx.getImageData(0,0,w,h);baseName=(chosen.name||'image').replace(/\.[^.]+$/,'')||'image';
+   el('originalEmpty').hidden=true;el('compareStack').hidden=false;enable(true);convert();
+   say('Loaded '+w+' × '+h+'. Drag the comparison slider to inspect the result.');
+  }catch(e){say('Could not load image: '+e.message);enable(false)}
+  URL.revokeObjectURL(url);
  };
- img.onerror=()=>{
-  if(token===loadToken)say('This file could not be opened as an image. Try saving it as PNG or JPG and choosing it again.');
-  URL.revokeObjectURL(objectUrl);
- };
- img.src=objectUrl;
+ img.onerror=()=>{if(token===loadToken)say('Could not decode this image. Try PNG or JPG.');URL.revokeObjectURL(url)};
+ img.src=url;
 }
-file.addEventListener('change',()=>loadChosenFile(file.files&&file.files[0]));
-function makeOutline(){
- if(!imageData)return;
- try{
-  const src=imageData.data,tol=Number(el('tolerance').value),radius=Number(el('thickness').value);
-  const rgb=el('color').value.match(/[0-9a-f]{2}/gi).map(v=>parseInt(v,16));
-  const n=w*h,mask=new Uint8Array(n),alpha=new Uint8Array(n);
-  for(let i=0;i<n;i++){const p=i*4;alpha[i]=src[p+3];if(!alpha[i])continue;const dr=src[p]-rgb[0],dg=src[p+1]-rgb[1],db=src[p+2]-rgb[2];if(Math.sqrt(dr*dr+dg*dg+db*db)<=tol)mask[i]=1}
-  const grown=mask.slice(),offsets=[];
-  for(let dy=-radius;dy<=radius;dy++)for(let dx=-radius;dx<=radius;dx++)if(dx*dx+dy*dy<=radius*radius)offsets.push([dx,dy]);
-  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x;if(!mask[i])continue;for(const [dx,dy] of offsets){const xx=x+dx,yy=y+dy;if(xx<0||yy<0||xx>=w||yy>=h)continue;const k=yy*w+xx;if(alpha[k])grown[k]=1}}
-  const out=new ImageData(new Uint8ClampedArray(src),w,h);let changed=0;
-  for(let i=0;i<n;i++)if(grown[i]&&!mask[i]){const p=i*4;out.data[p]=rgb[0];out.data[p+1]=rgb[1];out.data[p+2]=rgb[2];changed++}
-  output=out;rctx.putImageData(out,0,0);
-  el('tolOut').value=tol;el('thickOut').value=radius+' px';
-  say('Ready · '+changed.toLocaleString()+' pixels thickened.');
- }catch(error){say('Preview error: '+(error.message||'could not process this image'))}
-}
-function blackWhite(){
+file.addEventListener('change',()=>load(file.files&&file.files[0]));
+function convert(){
  if(!imageData)return;
  const out=new ImageData(new Uint8ClampedArray(imageData.data),w,h),d=out.data;
- for(let p=0;p<d.length;p+=4){if(d[p+3]===0)continue;const white=d[p]===255&&d[p+1]===255&&d[p+2]===255;const v=white?255:0;d[p]=d[p+1]=d[p+2]=v}
- output=out;rctx.putImageData(out,0,0);say('Done: white pixels kept white; all other visible pixels turned black.');
+ const strength=Number(el('strength').value)/100,white=Number(el('whiteness').value);
+ for(let p=0;p<d.length;p+=4){
+  if(d[p+3]===0)continue;
+  const nearWhite=Math.min(d[p],d[p+1],d[p+2])>=255-white && Math.max(d[p],d[p+1],d[p+2])>=255-white;
+  if(nearWhite)continue;
+  d[p]=Math.round(d[p]*(1-strength));d[p+1]=Math.round(d[p+1]*(1-strength));d[p+2]=Math.round(d[p+2]*(1-strength));
+ }
+ output=out;rctx.putImageData(out,0,0);
+ el('strengthOut').value=Math.round(strength*100)+'%';el('whiteOut').value=white;
+ say('Preview updated · '+Math.round(strength*100)+'% black conversion · white protection '+white+'.');
 }
-function download(){
- if(!output)return;
- const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;canvas.getContext('2d').putImageData(output,0,0);
- canvas.toBlob(blob=>{if(!blob){say('Could not export PNG.');return}const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=baseName+'-edited.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);say('PNG exported.');},'image/png');
+function compare(){
+ const v=Number(el('compare').value);
+ result.style.clipPath='inset(0 0 0 '+v+'%)';el('compareLine').style.left=v+'%';el('compareOut').value=v+'%';
 }
-el('apply').addEventListener('click',makeOutline);
-el('bw').addEventListener('click',blackWhite);
-el('download').addEventListener('click',download);
-['color','tolerance','thickness'].forEach(id=>el(id).addEventListener('input',()=>{if(imageData)makeOutline()}));
+el('compare').addEventListener('input',compare);compare();
+['strength','whiteness'].forEach(id=>el(id).addEventListener('input',convert));
+el('bw').addEventListener('click',convert);
+el('fullscreen').addEventListener('click',async()=>{
+ try{const target=document.querySelector('.layout');if(!document.fullscreenElement)await target.requestFullscreen();else await document.exitFullscreen()}
+ catch(e){say('Fullscreen is not available in this browser.')}
+});
+document.addEventListener('fullscreenchange',()=>{el('fullscreen').textContent=document.fullscreenElement?'Exit fullscreen':'Fullscreen'});
+el('download').addEventListener('click',()=>{
+ if(!output)return;const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').putImageData(output,0,0);
+ c.toBlob(blob=>{if(!blob){say('PNG export failed.');return}const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=baseName+'-edited.png';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)},'image/png');
+});
 })();
 </script></body></html>
