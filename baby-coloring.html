@@ -16,58 +16,94 @@ main{max-width:1050px;margin:0 auto;padding:18px 22px 42px}.panel{background:#ff
 <body>
 <header><h1>Coloring Page Studio ✨</h1><p>Turn a photo into a simple black-and-white coloring page.</p></header>
 <main><section class="panel">
-<div class="controls"><label class="upload">Choose a picture<input id="file" type="file" accept="image/*"></label><button id="reset" disabled>Reset settings</button></div>
+<div class="controls"><label class="upload">Choose pictures<input id="file" type="file" accept="image/*" multiple></label><button id="reset" disabled>Reset settings</button></div>
 <div class="sliders">
 <div class="slider"><label for="detail">Detail <output id="detailValue">45</output></label><input id="detail" type="range" min="15" max="100" value="45"></div>
 <div class="slider"><label for="smooth">Smooth lines <output id="smoothValue">2</output></label><input id="smooth" type="range" min="0" max="5" value="2"></div>
 <div class="slider"><label for="thickness">Line thickness <output id="thicknessValue">1</output></label><input id="thickness" type="range" min="1" max="4" value="1"></div>
 </div>
 <div class="preview" id="preview"><div class="empty" id="empty"><strong>Your coloring page will appear here</strong>Choose a photo to begin.</div><canvas id="result" hidden></canvas></div>
-<div class="bottom"><span class="hint" id="hint">The result uses only black lines and a white background.</span><button id="download" disabled>Save coloring page ↓</button></div>
+<div class="bottom"><span class="hint" id="hint">Choose multiple pictures to create a batch of coloring pages.</span><div class="controls"><button id="download" disabled>Save preview ↓</button><button id="zip" disabled>Export all as ZIP ↓</button></div></div>
 </section></main><footer>Pictures are processed in this browser and are not uploaded.</footer>
 <script>
 (()=>{
 const file=document.getElementById('file'),canvas=document.getElementById('result'),ctx=canvas.getContext('2d',{willReadFrequently:true}),empty=document.getElementById('empty');
-const ids=['detail','smooth','thickness'];let source=null,sourceW=0,sourceH=0;
+const ids=['detail','smooth','thickness'];let files=[],images=[],busy=false;
 const $=id=>document.getElementById(id);
 function setLabels(){for(const id of ids)$(id+'Value').value=$(id).value;}
-function process(){
- if(!source)return;
- // Work at the source's pixel size, capped only to protect browser memory on very large photos.
- const scale=Math.min(1,1800/Math.max(sourceW,sourceH));const w=Math.max(1,Math.round(sourceW*scale)),h=Math.max(1,Math.round(sourceH*scale));
+function renderImage(source){
+ const sourceW=source.naturalWidth||source.width,sourceH=source.naturalHeight||source.height;
+ const scale=Math.min(1,1800/Math.max(sourceW,sourceH)),w=Math.max(1,Math.round(sourceW*scale)),h=Math.max(1,Math.round(sourceH*scale));
  const temp=document.createElement('canvas');temp.width=w;temp.height=h;const t=temp.getContext('2d',{willReadFrequently:true});
  t.filter='grayscale(1)';t.drawImage(source,0,0,w,h);t.filter='none';
  const blur=document.createElement('canvas');blur.width=w;blur.height=h;const b=blur.getContext('2d',{willReadFrequently:true});
  const radius=Number($('smooth').value);b.filter=radius?'blur('+radius*.65+'px)':'none';b.drawImage(temp,0,0);b.filter='none';
  const pix=b.getImageData(0,0,w,h).data,gray=new Float32Array(w*h);
  for(let i=0;i<gray.length;i++)gray[i]=pix[i*4];
- const mag=new Float32Array(w*h),detail=Number($('detail').value),threshold= Math.max(22,118-detail*.72);
+ const mag=new Float32Array(w*h),threshold=Math.max(22,118-Number($('detail').value)*.72);
  for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){
-  const i=y*w+x;
-  const gx=-gray[i-w-1]+gray[i-w+1]-2*gray[i-1]+2*gray[i+1]-gray[i+w-1]+gray[i+w+1];
-  const gy=-gray[i-w-1]-2*gray[i-w]-gray[i-w+1]+gray[i+w-1]+2*gray[i+w]+gray[i+w+1];
+  const i=y*w+x,gx=-gray[i-w-1]+gray[i-w+1]-2*gray[i-1]+2*gray[i+1]-gray[i+w-1]+gray[i+w+1],gy=-gray[i-w-1]-2*gray[i-w]-gray[i-w+1]+gray[i+w-1]+2*gray[i+w]+gray[i+w+1];
   mag[i]=Math.sqrt(gx*gx+gy*gy);
  }
- const out=ctx.createImageData(w,h),d=out.data,thick=Number($('thickness').value);
- const edge=new Uint8Array(w*h);
+ const out=document.createElement('canvas');out.width=w;out.height=h;const o=out.getContext('2d'),d=o.createImageData(w,h),thick=Number($('thickness').value),edge=new Uint8Array(w*h);
  for(let i=0;i<edge.length;i++)edge[i]=mag[i]>threshold?1:0;
- // Join tiny gaps and soften jagged single-pixel breaks before drawing solid monochrome lines.
  if(radius>0){const joined=edge.slice();for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const i=y*w+x;if(!edge[i]&&(edge[i-1]+edge[i+1]+edge[i-w]+edge[i+w]>=3))joined[i]=1;}edge.set(joined);}
  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
   const i=y*w+x;let ink=0;
   for(let yy=-thick+1;yy<thick;yy++)for(let xx=-thick+1;xx<thick;xx++){const nx=x+xx,ny=y+yy;if(nx>=0&&ny>=0&&nx<w&&ny<h&&edge[ny*w+nx])ink=1;}
   const k=i*4,v=ink?25:255;d[k]=v;d[k+1]=v;d[k+2]=v;d[k+3]=255;
  }
- canvas.width=w;canvas.height=h;ctx.putImageData(out,0,0);canvas.hidden=false;empty.hidden=true;$('download').disabled=false;
- $('hint').textContent='Ready · '+sourceW+' × '+sourceH+' source pixels'+(scale<1?' · preview/output resized to fit browser memory':'');
+ o.putImageData(d,0,0);return out;
 }
-file.addEventListener('change',()=>{
- const f=file.files&&file.files[0];if(!f)return;if(!f.type.startsWith('image/')){alert('Please choose an image file.');return;}
- const url=URL.createObjectURL(f),img=new Image();img.onload=()=>{source=img;sourceW=img.naturalWidth;sourceH=img.naturalHeight;URL.revokeObjectURL(url);$('reset').disabled=false;process();};img.onerror=()=>{URL.revokeObjectURL(url);alert('That image could not be opened.');};img.src=url;
+function updatePreview(){
+ if(!images.length)return;
+ const out=renderImage(images[0]);canvas.width=out.width;canvas.height=out.height;ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(out,0,0);
+ canvas.hidden=false;empty.hidden=true;$('download').disabled=false;$('zip').disabled=false;
+ const im=images[0],w=im.naturalWidth,h=im.naturalHeight;
+ $('hint').textContent=files.length+' image(s) selected · preview: '+w+' × '+h+(Math.max(w,h)>1800?' · output capped at 1800px':'');
+}
+function loadImage(f){return new Promise((resolve,reject)=>{const url=URL.createObjectURL(f),img=new Image();img.onload=()=>{URL.revokeObjectURL(url);resolve(img);};img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error('Could not open '+f.name));};img.src=url;});}
+function crc32(bytes){let c=-1;for(let i=0;i<bytes.length;i++){c^=bytes[i];for(let j=0;j<8;j++)c=(c>>>1)^((c&1)?0xedb88320:0);}return(c^-1)>>>0;}
+function zipStore(entries){
+ const enc=new TextEncoder(),locals=[],centrals=[];let offset=0;
+ const u16=n=>[n&255,(n>>>8)&255],u32=n=>[n&255,(n>>>8)&255,(n>>>16)&255,(n>>>24)&255];
+ for(const entry of entries){
+  const name=enc.encode(entry.name),data=entry.data,crc=crc32(data),local=new Uint8Array([...u32(0x04034b50),...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0),...u32(crc),...u32(data.length),...u32(data.length),...u16(name.length),...u16(0),...name,...data]);
+  locals.push(local);
+  const central=new Uint8Array([...u32(0x02014b50),...u16(20),...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0),...u32(crc),...u32(data.length),...u32(data.length),...u16(name.length),...u16(0),...u16(0),...u16(0),...u32(0),...u32(offset),...name]);
+  centrals.push(central);offset+=local.length;
+ }
+ const centralSize=centrals.reduce((n,a)=>n+a.length,0),end=new Uint8Array([...u32(0x06054b50),...u16(0),...u16(0),...u16(entries.length),...u16(entries.length),...u32(centralSize),...u32(offset),...u16(0)]);
+ return new Blob([...locals,...centrals,end],{type:'application/zip'});
+}
+file.addEventListener('change',async()=>{
+ const picked=Array.from(file.files||[]);if(!picked.length)return;
+ const valid=picked.filter(f=>f.type.startsWith('image/'));if(!valid.length){alert('Please choose image files.');return;}
+ files=valid;$('reset').disabled=false;$('download').disabled=true;$('zip').disabled=true;
+ $('hint').textContent='Loading '+files.length+' image(s)…';
+ try{images=await Promise.all(files.map(loadImage));updatePreview();}
+ catch(e){alert(e.message);files=[];images=[];$('hint').textContent='Please choose image files that your browser can open.';}
 });
-for(const id of ids)$(id).addEventListener('input',()=>{setLabels();process();});
-$('reset').addEventListener('click',()=>{$('detail').value=45;$('smooth').value=2;$('thickness').value=1;setLabels();process();});
-$('download').addEventListener('click',()=>{if(!canvas.width)return;const a=document.createElement('a');a.download='baby-coloring-page.png';a.href=canvas.toDataURL('image/png');a.click();});
+for(const id of ids)$(id).addEventListener('input',()=>{setLabels();updatePreview();});
+$('reset').addEventListener('click',()=>{$('detail').value=45;$('smooth').value=2;$('thickness').value=1;setLabels();updatePreview();});
+$('download').addEventListener('click',()=>{if(!canvas.width)return;const a=document.createElement('a');a.download='coloring-page-preview.png';a.href=canvas.toDataURL('image/png');a.click();});
+$('zip').addEventListener('click',async()=>{
+ if(busy||!images.length)return;busy=true;$('zip').disabled=true;$('download').disabled=true;
+ const old=$('hint').textContent;
+ try{
+  const entries=[];
+  for(let i=0;i<images.length;i++){
+   $('hint').textContent='Creating coloring pages… '+(i+1)+' / '+images.length;
+   const out=renderImage(images[i]),blob=await new Promise(resolve=>out.toBlob(resolve,'image/png'));
+   if(!blob)throw new Error('Could not export '+files[i].name);
+   const bytes=new Uint8Array(await blob.arrayBuffer()),base=files[i].name.replace(/\.[^.]+$/,'').replace(/[^a-z0-9_-]+/gi,'-')||('image-'+(i+1));
+   entries.push({name:base+'-coloring-page.png',data:bytes});
+  }
+  const zip=zipStore(entries),url=URL.createObjectURL(zip),a=document.createElement('a');a.href=url;a.download='coloring-pages.zip';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);
+  $('hint').textContent='ZIP ready · '+entries.length+' coloring page(s) exported.';
+ }catch(e){alert(e.message);$('hint').textContent='Export failed. Please try again.';}
+ finally{busy=false;$('zip').disabled=!images.length;$('download').disabled=!canvas.width;}
+});
 setLabels();
 })();
 </script>
