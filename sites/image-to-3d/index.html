@@ -13,9 +13,9 @@
 </style>
 </head>
 <body>
-<header class="top"><a href="../../">ikirumi stuff</a><span style="color:#4b5668">/</span><strong>Image to 3D</strong><span class="tag">100% LOCAL · NO AI</span></header>
+<header class="top"><a href="../../">ikirumi stuff</a><span style="color:#4b5668">/</span><strong>Image to 3D</strong><span class="tag">LOCAL + AI DEMO</span></header>
 <main class="wrap">
-<section class="intro"><div class="eyebrow">Image tools · Procedural geometry</div><h1>Turn pictures into real 3D models.</h1><p>Remove a plain background, trace the object silhouette and build a chunky low-poly voxel mesh. Everything runs in your browser — no AI, uploads, accounts or API keys.</p></section>
+<section class="intro"><div class="eyebrow">Image tools · Procedural geometry</div><h1>Turn pictures into real 3D models.</h1><p>Remove a plain background, trace the object silhouette and build a chunky low-poly voxel mesh. Use the local low-poly builder or try the free hosted AI generator below for estimated full 3D geometry and materials.</p></section>
 <div class="layout">
 <aside class="panel controls">
 <h2>01 · Choose an image</h2>
@@ -36,8 +36,18 @@
 <div class="toolbar"><button class="btn" id="reset" disabled>Reset view</button><button class="btn" id="spin" disabled>Auto rotate</button><button class="btn" id="wire" disabled>Wireframe</button></div>
 </section>
 </div>
+<section class="panel" style="margin-top:16px;padding:16px">
+ <div class="eyebrow">AI-powered reconstruction · Hosted demo</div>
+ <h2 style="font-size:19px;margin:5px 0 7px">Generate a complete 3D model with AI</h2>
+ <p style="color:var(--muted);max-width:850px;margin:0 0 14px">Try the free community TRELLIS.2 image-to-3D demo below. It uses an AI model to estimate the object's shape and materials from one image, rather than simply extruding the outline. When it finishes, use the demo's GLB export control to save your model.</p>
+ <div style="border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#0d1017">
+  <iframe title="TRELLIS.2 AI image to 3D generator" src="https://kral28-trellis2-image-to-3d.hf.space" loading="lazy" allow="clipboard-read; clipboard-write; fullscreen" style="display:block;width:100%;height:850px;border:0;background:#0d1017"></iframe>
+ </div>
+ <p class="hint">Free community demo, not an unlimited service: it may have a queue, cold starts, or temporary downtime. Your image is sent to Hugging Face for processing; avoid uploading private or sensitive images. Availability and usage limits are controlled by the demo host.</p>
+ <p class="hint">The AI-generated model is created by the hosted demo. The local low-poly tool above remains available and processes images on your device.</p>
+</section>
 <div class="note"><b>How this works:</b> The app flood-fills background-coloured pixels connected to the image edges, then converts the remaining silhouette into a real voxel-style polygon mesh with front, back and side faces. This is geometry, not a flat picture. Since no AI or multi-view reconstruction is used, hidden details are not guessed — the model has a solid extruded depth and a deliberately low-poly look.</div>
-<footer class="footer">IKIRUMI IMAGE TO 3D · Runs locally in your browser · No AI</footer>
+<footer class="footer">IKIRUMI IMAGE TO 3D · Local mesh tools + hosted AI demo</footer>
 </main>
 <script type="module">
 import * as THREE from 'three';
