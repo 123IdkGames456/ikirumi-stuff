@@ -1,6 +1,6 @@
 {
   "name": "Image to 3D",
-  "description": "Image-to-3D tool with a local low-poly voxel mesh builder and an embedded hosted AI generator for estimating complete 3D geometry and materials from a single image. Export local meshes as GLB or OBJ; AI demo exports GLB.",
+  "description": "Image-to-3D tool with a local low-poly voxel mesh builder and an embedded official TRELLIS.2 AI generator for creating textured 3D geometry from a single image. Export local meshes as GLB or OBJ; AI demo exports GLB.",
   "category": "Tools",
   "icon": "🧊",
   "tags": [
