@@ -1,5 +1,5 @@
 {
-  "version": 39,
+  "version": 40,
   "files": [],
   "sites": [
     "Natural-TTS",
@@ -29,6 +29,7 @@
     "sites/Local-AI-Chat",
     "sites/Website-Studio",
     "Outline-Workshop",
-    "sites/Drone-Simulator"
+    "sites/Drone-Simulator",
+    "sites/image-to-3d"
   ]
 }
