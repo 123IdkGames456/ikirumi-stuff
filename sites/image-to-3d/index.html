@@ -3,50 +3,114 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Image to 3D — ikirumi</title>
+<meta name="theme-color" content="#10131b">
+<title>Image to 3D — Ikirumi</title>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <style>
-:root{color-scheme:dark;--bg:#101216;--panel:#191c22;--line:#2c3039;--text:#f2f3f5;--muted:#a1a6b1;--accent:#9b8cff}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}header{height:64px;padding:0 22px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px}header a{color:var(--muted);text-decoration:none}header strong{font-size:16px}main{max-width:1120px;margin:auto;padding:28px 18px 50px}.intro{margin-bottom:22px}.eyebrow{color:var(--accent);font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}h1{font-size:clamp(27px,5vw,42px);letter-spacing:-.04em;margin:5px 0 8px}.intro p{color:var(--muted);max-width:660px;margin:0}.layout{display:grid;grid-template-columns:310px minmax(0,1fr);gap:16px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;min-width:0}.panel h2{font-size:15px;margin:0 0 14px}.upload{border:1px dashed #555b69;border-radius:14px;padding:20px 12px;text-align:center;cursor:pointer;display:block}.upload input{display:none}.upload b{display:block;margin-bottom:5px}.upload span{font-size:12px;color:var(--muted)}.thumb{width:100%;max-height:160px;object-fit:contain;margin-top:12px;border-radius:8px;display:none}.field{margin:18px 0}.field label{display:flex;justify-content:space-between;gap:10px;font-size:13px;margin-bottom:8px}.field output{color:var(--muted)}input[type=range]{width:100%;accent-color:var(--accent)}.button{width:100%;border:1px solid var(--line);border-radius:11px;padding:12px 14px;background:#242832;color:var(--text);font:inherit;font-weight:650;cursor:pointer;margin-top:9px}.button.primary{background:var(--accent);color:#11101c;border-color:transparent}.button:disabled{opacity:.4;cursor:not-allowed}.hint{font-size:12px;color:var(--muted);margin:13px 0 0}.viewer{padding:0;overflow:hidden;display:flex;flex-direction:column;min-height:520px}.viewtop{display:flex;align-items:center;justify-content:space-between;padding:14px 17px;border-bottom:1px solid var(--line);font-size:13px}.status{color:var(--muted);font-size:12px}.stage{position:relative;flex:1;min-height:420px;background:radial-gradient(ellipse at center,#282c35 0%,#171a20 65%);touch-action:pan-y}.stage canvas{display:block;width:100%;height:100%;position:absolute;inset:0}.empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--muted);padding:20px;pointer-events:none}.empty strong{display:block;color:#d7d9df;font-size:16px;margin-bottom:6px}.toolbar{padding:12px 16px;border-top:1px solid var(--line);display:flex;gap:8px;flex-wrap:wrap}.toolbar button{flex:1;min-width:90px;margin:0;padding:9px;font-size:13px}.note{margin-top:16px;border:1px solid var(--line);border-radius:12px;padding:13px 15px;color:var(--muted);font-size:12px}.note b{color:var(--text)}@media(max-width:760px){main{padding:20px 12px 35px}.layout{grid-template-columns:1fr}.viewer{min-height:430px}.stage{min-height:350px}.panel{padding:15px}header{padding:0 15px}}
+:root{color-scheme:dark;--bg:#0d1017;--panel:#151b25;--line:#293344;--text:#edf2fa;--muted:#93a0b3;--accent:#a9c2ff;--green:#8de0b5}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 12% 0%,#1b2540 0,transparent 42%),var(--bg);color:var(--text);font:14px/1.5 system-ui,Segoe UI,sans-serif}button,input{font:inherit}button{cursor:pointer}.top{height:62px;padding:0 22px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px}.top a{color:var(--muted);text-decoration:none}.top strong{font-size:15px}.tag{margin-left:auto;border:1px solid #385344;color:var(--green);padding:6px 10px;border-radius:30px;font-size:10px;font-weight:800;letter-spacing:.08em}.wrap{max-width:1440px;margin:auto;padding:24px 20px 40px}.intro{margin-bottom:20px}.eyebrow{color:var(--accent);font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}.intro h1{font-size:clamp(28px,4vw,43px);letter-spacing:-.05em;margin:5px 0 7px}.intro p{color:var(--muted);margin:0;max-width:720px}.layout{display:grid;grid-template-columns:340px minmax(0,1fr);gap:15px}.panel{background:linear-gradient(145deg,#18202c,#121822);border:1px solid var(--line);border-radius:16px;overflow:hidden;min-width:0}.controls{padding:17px}.panel h2{font-size:13px;margin:0 0 13px}.upload{display:block;border:1px dashed #59667a;border-radius:12px;padding:20px 12px;text-align:center;cursor:pointer;background:#101722}.upload:hover{border-color:var(--accent)}.upload b{display:block}.upload small{color:var(--muted)}.upload input{display:none}.thumb{display:none;width:100%;height:120px;object-fit:contain;margin-top:12px;background:#0c1119;border-radius:9px}.field{margin:17px 0}.field label{display:flex;justify-content:space-between;gap:10px;font-size:12px;color:#c4cede;margin-bottom:7px}.field output{color:var(--accent);font-variant-numeric:tabular-nums}.field input[type=range]{width:100%;accent-color:var(--accent)}.check{display:flex;align-items:center;gap:9px;color:#c4cede;font-size:12px;margin:15px 0}.check input{accent-color:var(--accent);width:16px;height:16px}.btn{border:1px solid var(--line);background:#202a39;color:var(--text);border-radius:10px;padding:10px 12px;font-weight:700}.btn:hover{border-color:#7998d5;background:#29364a}.btn:disabled{opacity:.4;cursor:not-allowed}.btn.primary{background:#b8ccff;color:#101827;border-color:transparent}.btn.good{background:#a1e9c5;color:#102019;border-color:transparent}.full{width:100%;margin-top:8px}.hint{font-size:11px;color:var(--muted);line-height:1.55;margin:12px 0 0}.viewer{display:flex;flex-direction:column}.viewhead{padding:13px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px}.viewhead strong{font-size:13px}.status{font-size:11px;color:var(--muted)}.stage{position:relative;height:min(70vh,760px);min-height:440px;background:radial-gradient(ellipse at 50% 42%,#1d2b40,#090d14 76%);touch-action:none}.stage canvas{width:100%;height:100%;display:block}.empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--muted);pointer-events:none;padding:20px}.empty b{display:block;color:#e5ebf5;font-size:16px;margin-bottom:5px}.toolbar{padding:11px 13px;border-top:1px solid var(--line);display:flex;gap:8px;flex-wrap:wrap}.toolbar .btn{flex:1;min-width:110px;font-size:12px}.note{margin-top:15px;padding:12px 14px;border:1px solid #33465d;background:#101a28;border-radius:11px;color:#aebdd1;font-size:11px;line-height:1.6}.note b{color:#e7edf7}.footer{text-align:center;color:#748197;font-size:11px;margin-top:18px}
+@media(max-width:850px){.wrap{padding:18px 12px 30px}.layout{grid-template-columns:1fr}.stage{height:55vh;min-height:350px}.controls{padding:14px}}@media(max-width:520px){.top{padding:0 13px}.tag{font-size:8px}.stage{height:48vh;min-height:300px}.toolbar .btn{min-width:calc(50% - 8px)}}
 </style>
 </head>
 <body>
-<header><a href="../../">ikirumi stuff</a><span style="color:#555">/</span><strong>Image to 3D</strong></header>
-<main>
-<section class="intro"><div class="eyebrow">Image tools</div><h1>Turn an image into 3D</h1><p>Upload a picture, create a depth-shaped model, then inspect it in the 3D viewer and export it.</p></section>
+<header class="top"><a href="../../">ikirumi stuff</a><span style="color:#4b5668">/</span><strong>Image to 3D</strong><span class="tag">100% LOCAL · NO AI</span></header>
+<main class="wrap">
+<section class="intro"><div class="eyebrow">Image tools · Procedural geometry</div><h1>Turn pictures into real 3D models.</h1><p>Remove a plain background, trace the object silhouette and build a chunky low-poly voxel mesh. Everything runs in your browser — no AI, uploads, accounts or API keys.</p></section>
 <div class="layout">
-<section class="panel">
-<h2>1. Your image</h2>
-<label class="upload" for="file"><b>Choose an image</b><span>PNG, JPG or WEBP</span><input id="file" type="file" accept="image/png,image/jpeg,image/webp"></label>
+<aside class="panel controls">
+<h2>01 · Choose an image</h2>
+<label class="upload" for="file"><b>＋ Choose image</b><small>PNG, JPG or WEBP · Transparent PNG works best</small><input id="file" type="file" accept="image/png,image/jpeg,image/webp"></label>
 <img id="thumb" class="thumb" alt="Uploaded image preview">
-<div class="field"><label for="depth">Depth strength <output id="depthVal">0.35</output></label><input id="depth" type="range" min="0" max="1.2" step="0.05" value="0.35"></div>
-<div class="field"><label for="detail">Mesh detail <output id="detailVal">120 × 120</output></label><input id="detail" type="range" min="40" max="220" step="20" value="120"></div>
-<button class="button primary" id="make" disabled>Create 3D model</button>
-<button class="button" id="export" disabled>Export model (.obj)</button>
-<p class="hint">The image's brightness is used to shape the surface. This creates a textured relief model, not a full AI reconstruction of hidden sides.</p>
-</section>
+<label class="check"><input id="removeBg" type="checkbox" checked> Remove connected background</label>
+<div class="field"><label for="tolerance">Background tolerance <output id="tolVal">38</output></label><input id="tolerance" type="range" min="5" max="110" value="38"></div>
+<div class="field"><label for="detail">Low-poly resolution <output id="detailVal">64 cells</output></label><input id="detail" type="range" min="24" max="112" step="8" value="64"></div>
+<div class="field"><label for="depth">Model thickness <output id="depthVal">0.35</output></label><input id="depth" type="range" min="0.08" max="1.2" step="0.04" value="0.35"></div>
+<button class="btn primary full" id="make" disabled>Build 3D mesh</button>
+<button class="btn full" id="glb" disabled>↓ Export GLB</button>
+<button class="btn full" id="obj" disabled>↓ Export OBJ</button>
+<p class="hint">Tip: a clear object on a plain background or a transparent PNG gives the cleanest cutout. Adjust tolerance if too much or too little background disappears.</p>
+</aside>
 <section class="panel viewer">
-<div class="viewtop"><strong>2. 3D preview</strong><span class="status" id="status">Waiting for image</span></div>
-<div class="stage" id="stage"><div class="empty" id="empty"><div><strong>Your model appears here</strong>Upload an image to get started</div></div></div>
-<div class="toolbar"><button class="button" id="reset" disabled>Reset view</button><button class="button" id="spin" disabled>Auto rotate</button></div>
+<div class="viewhead"><strong>02 · 3D model preview</strong><span class="status" id="status">Waiting for image</span></div>
+<div class="stage" id="stage"><div class="empty" id="empty"><div><b>Your 3D object appears here</b>Upload an image and build the mesh</div></div></div>
+<div class="toolbar"><button class="btn" id="reset" disabled>Reset view</button><button class="btn" id="spin" disabled>Auto rotate</button><button class="btn" id="wire" disabled>Wireframe</button></div>
 </section>
 </div>
-<div class="note"><b>Tip:</b> A clear object against a simple background usually gives the best result. The model is generated locally in your browser; your image is not uploaded to a server.</div>
+<div class="note"><b>How this works:</b> The app flood-fills background-coloured pixels connected to the image edges, then converts the remaining silhouette into a real voxel-style polygon mesh with front, back and side faces. This is geometry, not a flat picture. Since no AI or multi-view reconstruction is used, hidden details are not guessed — the model has a solid extruded depth and a deliberately low-poly look.</div>
+<footer class="footer">IKIRUMI IMAGE TO 3D · Runs locally in your browser · No AI</footer>
 </main>
 <script type="module">
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-const $=id=>document.getElementById(id);
-const stage=$('stage');let renderer,scene,camera,mesh,texture,geometry,raf,drag=false,prev={x:0,y:0},rot={x:-.25,y:.35},zoom=1,auto=false,modelData=null;
-function init(){scene=new THREE.Scene();camera=new THREE.PerspectiveCamera(38,1,.1,100);camera.position.set(0,0,4);renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));stage.appendChild(renderer.domElement);scene.add(new THREE.HemisphereLight(0xffffff,0x626a7b,2));const light=new THREE.DirectionalLight(0xffffff,2.3);light.position.set(-2,3,5);scene.add(light);resize();window.addEventListener('resize',resize);renderer.domElement.addEventListener('pointerdown',e=>{drag=true;prev={x:e.clientX,y:e.clientY};renderer.domElement.setPointerCapture(e.pointerId)});renderer.domElement.addEventListener('pointermove',e=>{if(!drag)return;rot.y+=(e.clientX-prev.x)*.008;rot.x+=(e.clientY-prev.y)*.008;rot.x=Math.max(-1.5,Math.min(1.5,rot.x));prev={x:e.clientX,y:e.clientY}});renderer.domElement.addEventListener('pointerup',()=>drag=false);renderer.domElement.addEventListener('pointercancel',()=>drag=false);renderer.domElement.addEventListener('wheel',e=>{zoom=Math.max(.55,Math.min(2.8,zoom-e.deltaY*.001));},{passive:true});animate()}
-function resize(){if(!renderer)return;const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
-function animate(){raf=requestAnimationFrame(animate);if(mesh){mesh.rotation.x=rot.x;mesh.rotation.y=rot.y;if(auto&&!drag)rot.y+=.004;mesh.scale.set(zoom,zoom,zoom)}renderer.render(scene,camera)}
+import * as THREE from 'three';
+import {GLTFExporter} from 'three/addons/exporters/GLTFExporter.js';
+const $=id=>document.getElementById(id),stage=$('stage');
+let renderer,scene,camera,controls,mesh,modelData=null,auto=false,wire=false,drag=false,last={x:0,y:0},rot={x:-.25,y:.45},zoom=1;
+function init(){
+ scene=new THREE.Scene();camera=new THREE.PerspectiveCamera(38,1,.1,100);camera.position.set(0,0,4.6);
+ renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputColorSpace=THREE.SRGBColorSpace;stage.appendChild(renderer.domElement);
+ scene.add(new THREE.HemisphereLight(0xffffff,0x667085,2.1));const key=new THREE.DirectionalLight(0xffffff,2.6);key.position.set(-3,5,6);scene.add(key);const fill=new THREE.DirectionalLight(0x8daaff,1.1);fill.position.set(4,1,-4);scene.add(fill);
+ resize();new ResizeObserver(resize).observe(stage);
+ renderer.domElement.addEventListener('pointerdown',e=>{drag=true;last={x:e.clientX,y:e.clientY};renderer.domElement.setPointerCapture(e.pointerId)});
+ renderer.domElement.addEventListener('pointermove',e=>{if(!drag)return;rot.y+=(e.clientX-last.x)*.008;rot.x=Math.max(-1.5,Math.min(1.5,rot.x+(e.clientY-last.y)*.008));last={x:e.clientX,y:e.clientY}});
+ renderer.domElement.addEventListener('pointerup',()=>drag=false);renderer.domElement.addEventListener('pointercancel',()=>drag=false);
+ renderer.domElement.addEventListener('wheel',e=>{zoom=Math.max(.55,Math.min(2.7,zoom-e.deltaY*.001));},{passive:true});
+ animate();
+}
+function resize(){if(!renderer)return;const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/Math.max(1,h);camera.updateProjectionMatrix()}
+function animate(){requestAnimationFrame(animate);if(mesh){mesh.rotation.set(rot.x,rot.y,0);if(auto&&!drag)rot.y+=.004;mesh.scale.setScalar(zoom)}renderer.render(scene,camera)}
 init();
-$('file').addEventListener('change',e=>{const file=e.target.files?.[0];if(!file)return;if(!file.type.startsWith('image/'))return;const url=URL.createObjectURL(file);const img=new Image();img.onload=()=>{modelData={img,url};$('thumb').src=url;$('thumb').style.display='block';$('make').disabled=false;$('status').textContent='Image ready';$('empty').style.display='grid';if(mesh){scene.remove(mesh);mesh=null}if(texture)texture.dispose();};img.src=url;});
-$('depth').addEventListener('input',()=>{$('depthVal').value=Number($('depth').value).toFixed(2);if(mesh)build()});
-$('detail').addEventListener('input',()=>{$('detailVal').value=$('detail').value+' × '+$('detail').value});
+$('file').addEventListener('change',e=>{
+ const file=e.target.files?.[0];if(!file)return;if(!file.type.startsWith('image/'))return;
+ const url=URL.createObjectURL(file),img=new Image();img.onload=()=>{modelData={img,url,fileName:file.name.replace(/\.[^.]+$/,'')||'image-model'};$('thumb').src=url;$('thumb').style.display='block';$('make').disabled=false;$('status').textContent='Image ready';$('empty').style.display='grid';if(mesh){scene.remove(mesh);mesh.geometry.dispose();mesh.material.dispose();mesh=null} $('glb').disabled=$('obj').disabled=true;};img.src=url;
+});
+$('tolerance').addEventListener('input',()=>{$('tolVal').value=$('tolerance').value});
+$('detail').addEventListener('input',()=>{$('detailVal').value=$('detail').value+' cells'});
+$('depth').addEventListener('input',()=>{$('depthVal').value=Number($('depth').value).toFixed(2)});
 $('make').addEventListener('click',build);
-function build(){if(!modelData)return;$('status').textContent='Building mesh…';const img=modelData.img;const size=Number($('detail').value),depth=Number($('depth').value);const aspect=img.width/img.height;const w=aspect>=1?2:2*aspect,h=aspect>=1?2/aspect:2;const c=document.createElement('canvas');c.width=size;c.height=size;const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(img,0,0,size,size);const pixels=ctx.getImageData(0,0,size,size).data;const positions=[],uv=[],indices=[];for(let y=0;y<=size;y++){for(let x=0;x<=size;x++){const px=Math.min(size-1,x),py=Math.min(size-1,y),i=(py*size+px)*4;const lum=(pixels[i]*.299+pixels[i+1]*.587+pixels[i+2]*.114)/255;const alpha=pixels[i+3]/255;positions.push((x/size-.5)*w,(.5-y/size)*h,(lum-.5)*depth*2*alpha);uv.push(x/size,1-y/size)}}for(let y=0;y<size;y++)for(let x=0;x<size;x++){const a=y*(size+1)+x,b=a+1,d=(y+1)*(size+1)+x,e=d+1;indices.push(a,d,b,b,d,e)}geometry?.dispose();geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));geometry.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));geometry.setIndex(indices);geometry.computeVertexNormals();texture?.dispose();texture=new THREE.Texture(img);texture.colorSpace=THREE.SRGBColorSpace;texture.needsUpdate=true;const mat=new THREE.MeshStandardMaterial({map:texture,side:THREE.DoubleSide,roughness:.88});if(mesh)scene.remove(mesh);mesh=new THREE.Mesh(geometry,mat);scene.add(mesh);modelData.export={positions,uv,indices};$('empty').style.display='none';$('status').textContent='Model ready · '+(size*size).toLocaleString()+' faces';$('export').disabled=false;$('reset').disabled=false;$('spin').disabled=false}
-$('export').addEventListener('click',()=>{if(!modelData?.export)return;const {positions,uv,indices}=modelData.export;let out='# Image to 3D relief model\n';for(let i=0;i<positions.length;i+=3)out+='v '+positions[i].toFixed(5)+' '+positions[i+1].toFixed(5)+' '+positions[i+2].toFixed(5)+'\n';for(let i=0;i<uv.length;i+=2)out+='vt '+uv[i].toFixed(5)+' '+uv[i+1].toFixed(5)+'\n';for(let i=0;i<indices.length;i+=3){const a=indices[i]+1,b=indices[i+1]+1,c=indices[i+2]+1;out+='f '+a+'/'+a+' '+b+'/'+b+' '+c+'/'+c+'\n'}const blob=new Blob([out],{type:'text/plain'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='image-relief.obj';a.click();URL.revokeObjectURL(url)});
-$('reset').addEventListener('click',()=>{rot={x:-.25,y:.35};zoom=1});$('spin').addEventListener('click',()=>{auto=!auto;$('spin').textContent=auto?'Stop rotation':'Auto rotate'});
+function build(){
+ if(!modelData)return;$('status').textContent='Finding outline and building geometry…';$('make').disabled=true;
+ setTimeout(()=>{
+ try{
+ const img=modelData.img,base=Number($('detail').value),aspect=img.width/img.height;
+ const w=aspect>=1?base:Math.max(8,Math.round(base*aspect)),h=aspect>=1?Math.max(8,Math.round(base/aspect)):base;
+ const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.drawImage(img,0,0,w,h);
+ const data=ctx.getImageData(0,0,w,h).data,mask=new Uint8Array(w*h),tol=Number($('tolerance').value),remove=$('removeBg').checked;
+ // Estimate background from the image border, then flood-fill only connected matching pixels.
+ const samples=[];for(let x=0;x<w;x++){for(const y of [0,h-1]){const i=(y*w+x)*4;if(data[i+3]>8)samples.push([data[i],data[i+1],data[i+2]])}}for(let y=1;y<h-1;y++){for(const x of [0,w-1]){const i=(y*w+x)*4;if(data[i+3]>8)samples.push([data[i],data[i+1],data[i+2]])}}
+ let bg=[255,255,255];if(samples.length){bg=[0,0,0];for(const s of samples){bg[0]+=s[0];bg[1]+=s[1];bg[2]+=s[2]}bg=bg.map(v=>v/samples.length)}
+ const seen=new Uint8Array(w*h),queue=new Int32Array(w*h);let head=0,tail=0;
+ function bgLike(p){const i=p*4;if(data[i+3]<12)return true;const dr=data[i]-bg[0],dg=data[i+1]-bg[1],db=data[i+2]-bg[2];return Math.sqrt(dr*dr+dg*dg+db*db)<=tol}
+ if(remove){for(let p=0;p<w*h;p++){if((p<w||p>=w*(h-1)||p%w===0||p%w===w-1)&&!seen[p]&&bgLike(p)){seen[p]=1;queue[tail++]=p}}
+ while(head<tail){const p=queue[head++],x=p%w,y=(p/w)|0;mask[p]=0;const ns=[];if(x)ns.push(p-1);if(x<w-1)ns.push(p+1);if(y)ns.push(p-w);if(y<h-1)ns.push(p+w);for(const q of ns)if(!seen[q]&&bgLike(q)){seen[q]=1;queue[tail++]=q}}
+ }
+ for(let p=0;p<w*h;p++){const i=p*4;mask[p]=(data[i+3]>12&&(!remove||!seen[p]))?1:0}
+ const positions=[],colors=[],indices=[];const depth=Number($('depth').value),cellW=2/w,cellH=2/h,zf=depth/2;
+ const addFace=(verts,col)=>{const start=positions.length/3;for(const v of verts){positions.push(v[0],v[1],v[2]);colors.push(col[0],col[1],col[2])}indices.push(start,start+1,start+2,start,start+2,start+3)};
+ const colorAt=(x,y,shade=1)=>{const i=(y*w+x)*4;return [data[i]/255*shade,data[i+1]/255*shade,data[i+2]/255*shade]};
+ const solid=(x,y)=>x>=0&&x<w&&y>=0&&y<h&&mask[y*w+x]===1;
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){if(!solid(x,y))continue;
+ const x0=-1+x*cellW,x1=x0+cellW,y1=1-y*cellH,y0=y1-cellH,c=colorAt(x,y),side=colorAt(x,y,.62),dark=colorAt(x,y,.43);
+ // Front and back surfaces
+ addFace([[x0,y0,zf],[x1,y0,zf],[x1,y1,zf],[x0,y1,zf]],c);
+ addFace([[x1,y0,-zf],[x0,y0,-zf],[x0,y1,-zf],[x1,y1,-zf]],dark);
+ if(!solid(x,y-1))addFace([[x0,y1,zf],[x1,y1,zf],[x1,y1,-zf],[x0,y1,-zf]],side);
+ if(!solid(x,y+1))addFace([[x1,y0,zf],[x0,y0,zf],[x0,y0,-zf],[x1,y0,-zf]],side);
+ if(!solid(x-1,y))addFace([[x0,y0,zf],[x0,y1,zf],[x0,y1,-zf],[x0,y0,-zf]],side);
+ if(!solid(x+1,y))addFace([[x1,y1,zf],[x1,y0,zf],[x1,y0,-zf],[x1,y1,-zf]],side);
+ }
+ if(!positions.length)throw new Error('No object pixels found. Try turning off background removal or increasing the tolerance.');
+ const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));geo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));geo.setIndex(indices);geo.computeVertexNormals();
+ if(mesh){scene.remove(mesh);mesh.geometry.dispose();mesh.material.dispose()}
+ const mat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.86,flatShading:true});mesh=new THREE.Mesh(geo,mat);scene.add(mesh);modelData.geometry=geo;modelData.positions=positions;modelData.colors=colors;modelData.indices=indices;
+ rot={x:-.22,y:.4};zoom=1;$('empty').style.display='none';$('status').textContent='Mesh ready · '+(indices.length/3).toLocaleString()+' triangles';$('glb').disabled=$('obj').disabled=false;$('reset').disabled=$('spin').disabled=$('wire').disabled=false;
+ }catch(err){$('status').textContent=err.message||'Could not build model'}finally{$('make').disabled=false}
+ },20);
+}
+function download(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500)}
+$('obj').addEventListener('click',()=>{if(!modelData?.positions)return;const p=modelData.positions,c=modelData.colors,idx=modelData.indices;let out='# Ikirumi low-poly image model\n';for(let i=0;i<p.length;i+=3)out+='v '+p[i].toFixed(5)+' '+p[i+1].toFixed(5)+' '+p[i+2].toFixed(5)+' '+c[i].toFixed(4)+' '+c[i+1].toFixed(4)+' '+c[i+2].toFixed(4)+'\n';for(let i=0;i<idx.length;i+=3)out+='f '+(idx[i]+1)+' '+(idx[i+1]+1)+' '+(idx[i+2]+1)+'\n';download(new Blob([out],{type:'text/plain'}),modelData.fileName+'-low-poly.obj')});
+$('glb').addEventListener('click',()=>{if(!mesh)return;new GLTFExporter().parse(mesh,result=>download(new Blob([result],{type:'model/gltf-binary'}),modelData.fileName+'-low-poly.glb'),err=>{$('status').textContent='GLB export failed: '+err.message},{binary:true})});
+$('reset').addEventListener('click',()=>{rot={x:-.22,y:.4};zoom=1});
+$('spin').addEventListener('click',()=>{auto=!auto;$('spin').textContent=auto?'Stop rotation':'Auto rotate'});
+$('wire').addEventListener('click',()=>{wire=!wire;if(mesh)mesh.material.wireframe=wire;$('wire').textContent=wire?'Solid view':'Wireframe'});
 </script>
 </body>
 </html>
