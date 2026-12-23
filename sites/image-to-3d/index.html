@@ -15,7 +15,7 @@
 <body>
 <header class="top"><a href="../../">ikirumi stuff</a><span style="color:#4b5668">/</span><strong>Image to 3D</strong><span class="tag">LOCAL + AI DEMO</span></header>
 <main class="wrap">
-<section class="intro"><div class="eyebrow">Image tools · Procedural geometry</div><h1>Turn pictures into real 3D models.</h1><p>Remove a plain background, trace the object silhouette and build a chunky low-poly voxel mesh. Use the local low-poly builder or try the hosted TRELLIS.2 AI generator below for detailed 3D geometry and materials.</p></section>
+<section class="intro"><div class="eyebrow">Image tools · Procedural geometry</div><h1>Turn pictures into real 3D models.</h1><p>Remove a plain background, trace the object silhouette and build a chunky low-poly voxel mesh. Use the browser-based low-poly builder, or download the Windows installer for the local TRELLIS.2 AI generator.</p></section>
 <div class="layout">
 <aside class="panel controls">
 <h2>01 · Choose an image</h2>
@@ -39,10 +39,10 @@
 <section class="panel" style="margin-top:16px;padding:16px">
  <div class="eyebrow">Private AI · Runs on your computer</div>
  <h2 style="font-size:19px;margin:5px 0 7px">Run image-to-3D AI locally</h2>
- <p style="color:var(--muted);max-width:850px;margin:0 0 14px">No Hugging Face web demo, no remote image upload. The local AI setup uses Microsoft's open-source TRELLIS.2 model on your own computer. You download the model weights once, then run the generator on your machine and open its local interface in your browser.</p>
- <div class="note" style="margin:0 0 12px"><b>Important hardware requirement:</b> The official TRELLIS.2 project currently documents Linux and an NVIDIA GPU with at least 24 GB of GPU memory, plus CUDA 12.4 and Conda. It is a large model and will not run on every computer. <a href="https://github.com/microsoft/TRELLIS.2" target="_blank" rel="noopener noreferrer" style="color:var(--accent)">Read the official requirements</a>.</div>
- <p style="margin:0 0 10px"><a class="btn primary" href="./local-ai/README.md" target="_blank" rel="noopener noreferrer" style="display:inline-block;text-decoration:none">Local AI setup instructions ↗</a></p>
- <p class="hint">After setup, the local generator runs at the address printed in your terminal (usually http://127.0.0.1:7860). Your image is processed by the model on your computer. The model weights must be downloaded first.</p>
+ <p style="color:var(--muted);max-width:850px;margin:0 0 14px">No hosted AI service and no remote image upload. The Windows installer sets up Microsoft's open-source TRELLIS.2 inside Ubuntu on WSL2, then runs the generator on your computer.</p>
+ <div class="note" style="margin:0 0 12px"><b>Important hardware requirement:</b> TRELLIS.2 is officially tested on Linux and needs an NVIDIA GPU with at least 24 GB VRAM. Windows uses WSL2 as a best-effort route and also needs the CUDA Toolkit inside WSL. This is a large model and will not run on every computer. <a href="https://github.com/microsoft/TRELLIS.2" target="_blank" rel="noopener noreferrer" style="color:var(--accent)">Read the official requirements</a>.</div>
+ <p style="margin:0 0 10px;display:flex;gap:8px;flex-wrap:wrap"><a class="btn primary" href="https://raw.githubusercontent.com/123IdkGames456/ikirumi-stuff/main/sites/image-to-3d/local-ai/install-windows.bat" download style="display:inline-block;text-decoration:none">↓ Download Windows installer (.bat)</a><a class="btn" href="./local-ai/README.md" target="_blank" rel="noopener noreferrer" style="display:inline-block;text-decoration:none">Setup help</a></p>
+ <p class="hint">Run the downloaded .bat file. If it asks to install WSL or restart Windows, follow those prompts and run it again. The first setup downloads large files and can take a long time. The installer will report if CUDA or compatible GPU support is missing.</p>
  <p class="hint">The low-poly builder above still works directly in your browser and does not need the AI model.</p>
 </section>
 <div class="note"><b>How this works:</b> The app flood-fills background-coloured pixels connected to the image edges, then converts the remaining silhouette into a real voxel-style polygon mesh with front, back and side faces. This is geometry, not a flat picture. Since no AI or multi-view reconstruction is used, hidden details are not guessed — the model has a solid extruded depth and a deliberately low-poly look.</div>
