@@ -1,11 +1,11 @@
 {
   "name": "Image to 3D",
-  "description": "Image-to-3D tool with a local low-poly voxel mesh builder and an embedded official TRELLIS.2 AI generator for creating textured 3D geometry from a single image. Export local meshes as GLB or OBJ; AI demo exports GLB.",
+  "description": "Image-to-3D tool with a browser-based low-poly mesh builder and setup instructions for running Microsoft's TRELLIS.2 image-to-3D AI locally on compatible hardware. Local meshes export as GLB or OBJ.",
   "category": "Tools",
   "icon": "🧊",
   "tags": [
     "Image to 3D",
-    "AI 3D Generation",
+    "Local AI",
     "TRELLIS.2",
     "Low Poly",
     "Voxel Mesh",
