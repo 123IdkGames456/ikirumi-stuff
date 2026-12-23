@@ -13,7 +13,26 @@ echo "Checking NVIDIA GPU..."
 nvidia-smi
 
 sudo apt-get update
-sudo apt-get install -y git build-essential
+sudo apt-get install -y git build-essential curl
+
+# Install Miniforge (Conda) automatically if it is not already available.
+if ! command -v conda >/dev/null 2>&1; then
+  echo "Installing Miniforge (Conda)..."
+  curl -L https://github.com/conda-forge/miniforge/releases/latest/download/Miniforge3-Linux-x86_64.sh -o /tmp/miniforge.sh
+  bash /tmp/miniforge.sh -b -p "$HOME/miniforge3"
+  rm -f /tmp/miniforge.sh
+  source "$HOME/miniforge3/etc/profile.d/conda.sh"
+else
+  eval "$(conda shell.bash hook)"
+fi
+
+if ! command -v nvcc >/dev/null 2>&1; then
+  echo "ERROR: CUDA Toolkit (nvcc) is missing inside Ubuntu."
+  echo "Install CUDA Toolkit 12.4 for WSL using NVIDIA's guide:"
+  echo "https://docs.nvidia.com/cuda/wsl-user-guide/"
+  echo "Do NOT install a Linux NVIDIA display driver inside WSL."
+  exit 1
+fi
 
 if [ ! -d "$HOME/TRELLIS.2/.git" ]; then
   git clone -b main https://github.com/microsoft/TRELLIS.2.git --recursive "$HOME/TRELLIS.2"
@@ -22,13 +41,6 @@ else
 fi
 
 cd "$HOME/TRELLIS.2"
-
-if ! command -v conda >/dev/null 2>&1; then
-  echo "ERROR: The upstream setup requires Conda, but it was not found."
-  echo "This installer expects the TRELLIS.2 setup script to bootstrap its environment."
-  echo "See the official project instructions: https://github.com/microsoft/TRELLIS.2"
-  exit 1
-fi
 
 . ./setup.sh --new-env --basic --flash-attn --nvdiffrast --nvdiffrec --cumesh --o-voxel --flexgemm
 
