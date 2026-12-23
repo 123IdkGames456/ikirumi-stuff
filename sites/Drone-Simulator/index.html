@@ -25,9 +25,9 @@ main{max-width:1500px;margin:auto;padding:26px clamp(14px,3vw,38px) 40px}.intro{
 <body>
 <header><div class="brand"><div class="logo">✦</div><div>SKYLAB<small>IKIRUMI VIRTUAL LAB</small></div></div><span class="pill">● SIMULATION ONLY</span></header>
 <main>
-<section class="intro"><div><div class="eyebrow">3D FLIGHT PLAYGROUND</div><h1>Virtual Drone Simulator</h1><p>Explore a small 3D world, test the on-screen controller and watch the live flight preview. This is a self-contained game simulation, not a connection to a real drone.</p></div></section>
+<section class="intro"><div><div class="eyebrow">3D FLIGHT PLAYGROUND</div><h1>Virtual Drone Simulator</h1><p>Fly a virtual quad through a wide open training world with an immersive FPV camera, live telemetry and a BetaFPV-inspired on-screen radio preview. Simulation only.</p></div></section>
 <div class="layout">
-<section class="stage"><div class="viewport" id="viewport"><div class="hud"><div class="hudbox"><span>FLIGHT MODE</span><strong id="mode">FREE ROAM</strong></div><div class="hudbox"><span>SIM TIME</span><strong id="clock">00:00</strong></div></div><div class="crosshair"></div></div><div class="bottom"><span>WORLD: TRAINING ISLAND · LIVE 3D VIEW</span><span>Drag the view to orbit the camera</span></div></section>
+<section class="stage"><div class="viewport" id="viewport"><div class="hud"><div class="hudbox"><span>FLIGHT MODE</span><strong id="mode">FREE ROAM</strong></div><div class="hudbox"><span>SIM TIME</span><strong id="clock">00:00</strong></div><div class="hudbox"><span>CAMERA</span><strong id="cameraMode">CHASE</strong></div></div><div class="crosshair"></div></div><div class="bottom"><span>WORLD: OPEN RANGE · 500 × 500 M</span><span>FPV view follows the drone heading · drag to orbit in chase view</span></div></section>
 <aside class="side">
 <section class="panel"><h2>LIVE TELEMETRY</h2><div class="telemetry">
 <div class="metric"><span>ALTITUDE</span><strong id="alt">8.0</strong> <small>m</small></div>
@@ -35,15 +35,15 @@ main{max-width:1500px;margin:auto;padding:26px clamp(14px,3vw,38px) 40px}.intro{
 <div class="metric"><span>HEADING</span><strong id="heading">000</strong> <small>°</small></div>
 <div class="metric"><span>POSITION</span><strong id="position">0, 0</strong> <small>m</small></div>
 </div></section>
-<section class="panel"><h2>CONTROLLER PREVIEW</h2><div class="controller">
-<div class="stick-wrap"><div class="stick"><div class="knob" id="leftKnob"></div></div><span class="stick-label">ALTITUDE / YAW</span></div>
+<section class="panel"><h2>BETAFPV-STYLE RADIO PREVIEW</h2><div class="controller">
+<div class="stick-wrap"><div class="stick"><div class="knob" id="leftKnob"></div></div><span class="stick-label">THROTTLE / YAW</span></div>
 <div class="stick-wrap"><div class="stick"><div class="knob" id="rightKnob"></div></div><span class="stick-label">PITCH / ROLL</span></div>
-</div><p class="notice">The sticks animate to mirror your keyboard input.</p></section>
+</div><p class="notice">Illustrative on-screen radio layout only; no physical controller connection.</p></section>
 <section class="panel"><h2>KEYBOARD CONTROLS</h2><div class="controls">
 <div class="key"><span>Forward / back</span><kbd>W / S</kbd></div><div class="key"><span>Strafe left / right</span><kbd>A / D</kbd></div>
 <div class="key"><span>Rise / descend</span><kbd>R / F</kbd></div><div class="key"><span>Yaw left / right</span><kbd>← / →</kbd></div>
 <div class="key"><span>Pause / resume</span><kbd>SPACE</kbd></div><div class="key"><span>Reset position</span><kbd>0</kbd></div>
-</div><div class="actions"><button class="btn primary" id="pause">Pause simulation</button><button class="btn" id="reset">↺ Reset</button></div><p class="notice"><b>Tip:</b> Click the 3D view, then use the keys. Movement is intentionally gentle and limited to this virtual world.</p></section>
+</div><div class="actions"><button class="btn primary" id="pause">Pause simulation</button><button class="btn" id="reset">↺ Reset</button></div><div class="actions"><button class="btn" id="fpvToggle">Switch to FPV</button><label class="key" style="flex:1">SIM SPEED <select id="simSpeed" style="background:#1a2940;color:#fff;border:0;border-radius:5px;padding:3px"><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select></label></div><p class="notice"><b>Tip:</b> Click the 3D view, then use the keys. This is a virtual flight sandbox with capped movement inside the map.</p></section>
 </aside>
 </div>
 </main>
@@ -51,34 +51,36 @@ main{max-width:1500px;margin:auto;padding:26px clamp(14px,3vw,38px) 40px}.intro{
 <script>
 (()=>{
 const root=document.getElementById('viewport');if(!window.THREE){root.innerHTML='<p style="padding:24px;color:#fff">3D library could not load. Check your connection and refresh.</p>';return}
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bb9cb);scene.fog=new THREE.Fog(0x9bb9cb,45,115);
-const camera=new THREE.PerspectiveCamera(58,1,.1,220);camera.position.set(12,11,18);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x91b5cc);scene.fog=new THREE.Fog(0x91b5cc,220,900);
+const camera=new THREE.PerspectiveCamera(88,1,.05,1200);camera.position.set(12,11,18);
 const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;root.prepend(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xdceeff,0x496078,2));
 const sun=new THREE.DirectionalLight(0xfff0d5,2.4);sun.position.set(-15,28,12);sun.castShadow=true;scene.add(sun);
-const ground=new THREE.Mesh(new THREE.PlaneGeometry(150,150),new THREE.MeshStandardMaterial({color:0x527c68,roughness:1}));ground.rotation.x=-Math.PI/2;ground.position.y=-.12;ground.receiveShadow=true;scene.add(ground);
-const grid=new THREE.GridHelper(100,50,0x9bc7b0,0x729783);grid.position.y=-.08;scene.add(grid);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(600,600),new THREE.MeshStandardMaterial({color:0x557d69,roughness:1}));ground.rotation.x=-Math.PI/2;ground.position.y=-.12;ground.receiveShadow=true;scene.add(ground);
+const grid=new THREE.GridHelper(500,100,0x9bc7b0,0x789b88);grid.position.y=-.08;scene.add(grid);
 const mat=(c,r=.7)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
-const water=new THREE.Mesh(new THREE.CircleGeometry(75,80),mat(0x5e9caf));water.rotation.x=-Math.PI/2;water.position.y=-.3;scene.add(water);
-const island=new THREE.Mesh(new THREE.CylinderGeometry(31,34,1.1,64),mat(0x628b6e));island.position.y=-.05;island.receiveShadow=true;scene.add(island);
-for(let i=0;i<18;i++){const a=i*2.4,r=12+(i%5)*3,x=Math.cos(a)*r,z=Math.sin(a)*r;const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.18,.3,2,7),mat(0x76543a));trunk.position.set(x,1,z);trunk.castShadow=true;scene.add(trunk);const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(1.2+(i%3)*.25,1),mat(i%2?0x39795d:0x4d8a66));crown.position.set(x,2.7,z);crown.castShadow=true;scene.add(crown)}
-for(let i=0;i<7;i++){const a=i*Math.PI*2/7,r=9,x=Math.cos(a)*r,z=Math.sin(a)*r;const ring=new THREE.Mesh(new THREE.TorusGeometry(2.1,.12,8,32),mat(0xe6c77d));ring.position.set(x,5+(i%3)*2,z);ring.rotation.x=Math.PI/2;scene.add(ring)}
+// Broad open training range with scattered terrain features and visual landmarks.
+for(let i=0;i<110;i++){const x=((i*73)%560)-280,z=((i*137)%560)-280;if(Math.hypot(x,z)<24)continue;const h=1.5+(i%6)*.8;const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.22,.36,h,7),mat(0x76543a));trunk.position.set(x,h/2,z);trunk.castShadow=true;scene.add(trunk);const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(1.5+(i%4)*.35,1),mat(i%2?0x39795d:0x4d8a66));crown.position.set(x,h+1,z);crown.castShadow=true;scene.add(crown)}
+for(let i=0;i<18;i++){const x=((i*97)%440)-220,z=((i*173)%440)-220;const building=new THREE.Mesh(new THREE.BoxGeometry(5+(i%3)*2,3+(i%5),5+(i%4)*2),mat(i%2?0x667b8c:0x8b927f));building.position.set(x,2+(i%5)/2,z);building.castShadow=true;scene.add(building)}
+for(let i=0;i<14;i++){const a=i*Math.PI*2/14,r=35+(i%3)*35,x=Math.cos(a)*r,z=Math.sin(a)*r;const ring=new THREE.Mesh(new THREE.TorusGeometry(4,.18,8,40),mat(i%2?0xe6c77d:0x6de6df));ring.position.set(x,10+(i%4)*4,z);ring.rotation.x=Math.PI/2;scene.add(ring)}
 const drone=new THREE.Group();scene.add(drone);const body=new THREE.Mesh(new THREE.BoxGeometry(1.25,.28,.8),mat(0x26374c,.35));body.castShadow=true;drone.add(body);
 const top=new THREE.Mesh(new THREE.BoxGeometry(.55,.16,.48),mat(0x69e0d6));top.position.y=.2;drone.add(top);
 for(const [x,z] of [[-.8,-.65],[.8,-.65],[-.8,.65],[.8,.65]]){const arm=new THREE.Mesh(new THREE.BoxGeometry(.9,.09,.1),mat(0x354a63));arm.position.set(x*.48,.02,z*.48);arm.rotation.y=Math.atan2(z,x);drone.add(arm);const hub=new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,.12,12),mat(0xc9d8e8));hub.position.set(x,.12,z);drone.add(hub);const prop=new THREE.Mesh(new THREE.BoxGeometry(.95,.025,.12),mat(0x9fece5,.25));prop.position.set(x,.2,z);prop.userData.spin=true;drone.add(prop)}
 const ring=new THREE.Mesh(new THREE.TorusGeometry(.72,.025,6,36),mat(0x6de6df));ring.rotation.x=Math.PI/2;ring.position.y=-.17;drone.add(ring);
-const state={x:0,z:0,y:8,yaw:0,vx:0,vz:0,paused:false,elapsed:0,camYaw:.7,camPitch:.35,drag:false,px:0,py:0};drone.position.set(0,state.y,0);
+const state={x:0,z:0,y:8,yaw:0,vx:0,vz:0,paused:false,elapsed:0,camYaw:.7,camPitch:.35,drag:false,px:0,py:0,fpv:false,speedFactor:1};drone.position.set(0,state.y,0);
 const keys={};window.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();keys[e.key.toLowerCase()]=true;if(e.key===' ')togglePause()});window.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);window.addEventListener('blur',()=>Object.keys(keys).forEach(k=>keys[k]=false));
 root.addEventListener('pointerdown',e=>{state.drag=true;state.px=e.clientX;state.py=e.clientY;root.setPointerCapture(e.pointerId)});root.addEventListener('pointerup',()=>state.drag=false);root.addEventListener('pointermove',e=>{if(!state.drag)return;state.camYaw-=(e.clientX-state.px)*.006;state.camPitch=THREE.MathUtils.clamp(state.camPitch+(e.clientY-state.py)*.004,.08,1.05);state.px=e.clientX;state.py=e.clientY});
 function resize(){const w=root.clientWidth,h=root.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}new ResizeObserver(resize).observe(root);resize();
 function togglePause(){state.paused=!state.paused;document.getElementById('pause').textContent=state.paused?'Resume simulation':'Pause simulation'}
+document.getElementById('fpvToggle').onclick=()=>{state.fpv=!state.fpv;document.getElementById('fpvToggle').textContent=state.fpv?'Switch to chase view':'Switch to FPV';document.getElementById('cameraMode').textContent=state.fpv?'FPV':'CHASE'};
+document.getElementById('simSpeed').onchange=e=>{state.speedFactor=Number(e.target.value)||1};
 document.getElementById('pause').onclick=togglePause;document.getElementById('reset').onclick=reset;function reset(){Object.assign(state,{x:0,z:0,y:8,yaw:0,vx:0,vz:0,paused:false,elapsed:0});drone.position.set(0,8,0);document.getElementById('pause').textContent='Pause simulation'}window.addEventListener('keydown',e=>{if(e.key==='0')reset()});
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));let last=performance.now();
-function frame(now){requestAnimationFrame(frame);const dt=Math.min((now-last)/1000,.04);last=now;if(!state.paused){state.elapsed+=dt;const f=(keys.w?1:0)-(keys.s?1:0),s=(keys.d?1:0)-(keys.a?1:0),up=(keys.r?1:0)-(keys.f?1:0),turn=(keys.arrowright?1:0)-(keys.arrowleft?1:0);state.yaw+=turn*1.35*dt;const forward=new THREE.Vector3(Math.sin(state.yaw),0,Math.cos(state.yaw)),right=new THREE.Vector3(Math.cos(state.yaw),0,-Math.sin(state.yaw));const desired=forward.multiplyScalar(f*5).add(right.multiplyScalar(s*5));state.vx=THREE.MathUtils.damp(state.vx,desired.x,3,dt);state.vz=THREE.MathUtils.damp(state.vz,desired.z,3,dt);state.x=clamp(state.x+state.vx*dt,-26,26);state.z=clamp(state.z+state.vz*dt,-26,26);state.y=clamp(state.y+up*4*dt,2,20);drone.position.set(state.x,state.y,state.z);drone.rotation.set(-f*.09, state.yaw, -s*.09);drone.children.forEach(o=>{if(o.userData.spin)o.rotation.y+=dt*35})}
-const dist=18;camera.position.set(state.x+Math.sin(state.camYaw)*dist,state.y+5+state.camPitch*7,state.z+Math.cos(state.camYaw)*dist);camera.lookAt(state.x,state.y,zSafe(state.z));renderer.render(scene,camera);
+function frame(now){requestAnimationFrame(frame);const dt=Math.min((now-last)/1000,.04);last=now;if(!state.paused){state.elapsed+=dt;const step=dt*state.speedFactor;const f=(keys.w?1:0)-(keys.s?1:0),s=(keys.d?1:0)-(keys.a?1:0),up=(keys.r?1:0)-(keys.f?1:0),turn=(keys.arrowright?1:0)-(keys.arrowleft?1:0);state.yaw+=turn*1.35*step;const forward=new THREE.Vector3(Math.sin(state.yaw),0,Math.cos(state.yaw)),right=new THREE.Vector3(Math.cos(state.yaw),0,-Math.sin(state.yaw));const desired=forward.multiplyScalar(f*16).add(right.multiplyScalar(s*16));state.vx=THREE.MathUtils.damp(state.vx,desired.x,2.2,step);state.vz=THREE.MathUtils.damp(state.vz,desired.z,2.2,step);state.x=clamp(state.x+state.vx*step,-285,285);state.z=clamp(state.z+state.vz*step,-285,285);state.y=clamp(state.y+up*9*step,2,90);drone.position.set(state.x,state.y,state.z);drone.rotation.set(-f*.09, state.yaw, -s*.09);drone.children.forEach(o=>{if(o.userData.spin)o.rotation.y+=dt*35})}
+if(state.fpv){camera.position.set(state.x+Math.sin(state.yaw)*.35,state.y+.18,state.z+Math.cos(state.yaw)*.35);camera.rotation.order='YXZ';camera.rotation.set(-fovPitch(state.vz,state.vx),state.yaw,0)}else{const dist=34;camera.position.set(state.x+Math.sin(state.camYaw)*dist,state.y+8+state.camPitch*20,state.z+Math.cos(state.camYaw)*dist);camera.lookAt(state.x,state.y,zSafe(state.z))}renderer.render(scene,camera);
 const speed=Math.hypot(state.vx,state.vz);document.getElementById('alt').textContent=state.y.toFixed(1);document.getElementById('speed').textContent=speed.toFixed(1);document.getElementById('heading').textContent=String(Math.round((state.yaw*180/Math.PI+360)%360)).padStart(3,'0');document.getElementById('position').textContent=Math.round(state.x)+', '+Math.round(state.z);document.getElementById('clock').textContent=String(Math.floor(state.elapsed/60)).padStart(2,'0')+':'+String(Math.floor(state.elapsed%60)).padStart(2,'0');
 const set=(id,x,y)=>{const el=document.getElementById(id);el.style.setProperty('--x',clamp(x,-35,35)+'px');el.style.setProperty('--y',clamp(y,-35,35)+'px')};set('leftKnob',(keys.d?1:0)-(keys.a?1:0),-(keys.r?1:0)+(keys.f?1:0));set('rightKnob',(keys.d?1:0)-(keys.a?1:0),-(keys.w?1:0)+(keys.s?1:0));document.getElementById('mode').textContent=state.paused?'PAUSED':'FREE ROAM'}
-function zSafe(z){return z}requestAnimationFrame(frame);
+function fovPitch(vz,vx){return clamp(-vz*.002,-.18,.18)}function zSafe(z){return z}requestAnimationFrame(frame);
 })();
 </script>
 </body>
