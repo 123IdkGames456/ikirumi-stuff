@@ -1,14 +1,14 @@
 {
   "name": "Image to 3D",
-  "description": "A no-AI image-to-3D tool. Removes connected backgrounds with local pixel processing and builds real low-poly voxel geometry from the image silhouette. Preview and export GLB or OBJ.",
+  "description": "Image-to-3D tool with a local low-poly voxel mesh builder and an embedded hosted AI generator for estimating complete 3D geometry and materials from a single image. Export local meshes as GLB or OBJ; AI demo exports GLB.",
   "category": "Tools",
   "icon": "🧊",
   "tags": [
     "Image to 3D",
-    "No AI",
+    "AI 3D Generation",
+    "TRELLIS.2",
     "Low Poly",
     "Voxel Mesh",
-    "Background Removal",
     "GLB",
     "OBJ"
   ],
