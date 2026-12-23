@@ -1,0 +1,16 @@
+{
+  "name": "Image to 3D",
+  "description": "A no-AI image-to-3D tool. Removes connected backgrounds with local pixel processing and builds real low-poly voxel geometry from the image silhouette. Preview and export GLB or OBJ.",
+  "category": "Tools",
+  "icon": "🧊",
+  "tags": [
+    "Image to 3D",
+    "No AI",
+    "Low Poly",
+    "Voxel Mesh",
+    "Background Removal",
+    "GLB",
+    "OBJ"
+  ],
+  "image": ""
+}
