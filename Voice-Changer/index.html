@@ -43,6 +43,7 @@ button:focus-visible,select:focus-visible,.drop:focus-visible{outline:2px solid 
 <button class="primary" id="convertBtn" style="width:100%;margin-top:20px" disabled>Apply voice effect →</button>
 <div id="convertStatus" class="status" aria-live="polite">Add audio to prepare a local effect.</div>
 </section></div>
+<section class="panel" style="margin-top:16px"><h2>AI model storage</h2><p class="hint">Manage model files saved by this voice changer on this browser.</p><div id="modelStorageStatus" class="status">No AI model manager is connected yet. This version currently uses browser audio effects and has no AI model installed.</div><div class="actions"><button class="secondary" id="uninstallModelBtn" type="button">Uninstall downloaded AI model</button></div><p class="hint" style="margin:10px 0 0">Uninstalling clears only storage reserved for this app's voice models. It does not remove your recordings or other browser data.</p></section>
 <section class="panel" style="margin-top:16px"><h2>3. Processed result</h2><p class="hint">Your processed audio is created locally in this browser. No upload or backend.</p><audio id="resultAudio" controls hidden></audio><div id="resultStatus" class="status">No processed audio yet.</div><div class="note"><b>Browser-only mode:</b> Audio is processed locally with the Web Audio API. The browser applies resonance shaping, tone filters, gentle saturation and compression. This can make recordings sound more consistent, but ordinary browser audio systems cannot fully replace vocal identity or guarantee one identical voice while preserving every accent and vocal nuance.</div></section>
 <footer><span>Ikirumi Stuff · Voice Lab</span><a href="../">Back to project library ↗</a></footer>
 </main>
@@ -177,6 +178,34 @@ convert.addEventListener('click',async()=>{
   status.className='status error';status.textContent='Could not process this audio: '+(error&&error.message?error.message:'unsupported audio format');
  }finally{if(context)await context.close();convert.disabled=false}
 });
+// Model storage cleanup is scoped to names reserved for this app's future model loader.
+const uninstallModelBtn=document.querySelector('#uninstallModelBtn');
+const modelStorageStatus=document.querySelector('#modelStorageStatus');
+uninstallModelBtn.addEventListener('click',async()=>{
+ if(!window.confirm('Uninstall any AI voice model saved by this site on this browser? Your recordings will not be deleted.'))return;
+ uninstallModelBtn.disabled=true;modelStorageStatus.className='status';modelStorageStatus.textContent='Checking saved model storage…';
+ let removed=0;const failures=[];
+ try{
+  if('caches' in window){
+   const names=await caches.keys();
+   for(const name of names){if(name.startsWith('ikirumi-voice-model-')){if(await caches.delete(name))removed++;}}
+  }
+  // The AI model loader should store its model in this dedicated database.
+  if(indexedDB.databases){
+   const dbs=await indexedDB.databases();
+   for(const db of dbs){if(db.name==='ikirumi-voice-models'){
+    await new Promise((resolve,reject)=>{const req=indexedDB.deleteDatabase(db.name);req.onsuccess=()=>resolve();req.onerror=()=>reject(req.error||new Error('Could not delete model database'));req.onblocked=()=>reject(new Error('Model storage is still in use by another tab. Close other tabs running this site and try again.'));});removed++;
+   }}
+  }else{
+   // Browsers without database enumeration can still delete the app's dedicated DB.
+   await new Promise((resolve,reject)=>{const req=indexedDB.deleteDatabase('ikirumi-voice-models');req.onsuccess=()=>resolve();req.onerror=()=>reject(req.error||new Error('Could not delete model database'));req.onblocked=()=>reject(new Error('Model storage is still in use by another tab. Close other tabs running this site and try again.'));});
+  }
+  modelStorageStatus.className='status ok';
+  modelStorageStatus.textContent=removed?'Removed '+removed+' app model storage item(s).':'No downloaded AI model was found in this site's reserved model storage.';
+ }catch(error){modelStorageStatus.className='status error';modelStorageStatus.textContent='Could not completely uninstall model storage: '+(error&&error.message?error.message:'storage error');}
+ finally{uninstallModelBtn.disabled=false;}
+});
+
 function audioBufferToWav(buffer){
  const channels=buffer.numberOfChannels,samples=buffer.length,bytesPerSample=2;
  const out=new ArrayBuffer(44+samples*channels*bytesPerSample),view=new DataView(out);
