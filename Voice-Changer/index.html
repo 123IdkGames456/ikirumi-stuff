@@ -24,6 +24,18 @@ audio{width:100%;margin-top:12px;height:42px} .status{margin-top:15px;border-rad
 footer{margin-top:34px;color:#778398;font-size:12px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}a{color:#c5bcff}
 button:focus-visible,select:focus-visible,.drop:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
 @media(max-width:700px){.layout{grid-template-columns:1fr}nav{margin-bottom:38px}}
+
+.installer-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.install-state{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:99px;padding:6px 10px;color:var(--muted);font-size:12px}
+.state-dot{width:8px;height:8px;border-radius:50%;background:#7c8798}
+.install-meter{height:12px;background:#0d121b;border:1px solid var(--line);border-radius:99px;overflow:hidden;margin:12px 0 8px}
+.install-fill{height:100%;width:0%;background:linear-gradient(90deg,#8271ed,var(--mint));border-radius:99px;transition:width .25s}
+.install-meta{display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:12px}
+.install-details{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:15px}
+.install-detail{background:#111722;border:1px solid var(--line);border-radius:12px;padding:11px}
+.install-detail small{display:block;color:var(--muted);font-size:11px}
+.install-detail strong{display:block;margin-top:3px;font-size:14px}
+@media(max-width:520px){.install-details{grid-template-columns:1fr}}
 </style>
 </head>
 <body><main>
@@ -43,7 +55,15 @@ button:focus-visible,select:focus-visible,.drop:focus-visible{outline:2px solid 
 <button class="primary" id="convertBtn" style="width:100%;margin-top:20px" disabled>Apply voice effect →</button>
 <div id="convertStatus" class="status" aria-live="polite">Add audio to prepare a local effect.</div>
 </section></div>
-<section class="panel" style="margin-top:16px"><h2>AI model storage</h2><p class="hint">Manage model files saved by this voice changer on this browser.</p><div id="modelStorageStatus" class="status">No AI model manager is connected yet. This version currently uses browser audio effects and has no AI model installed.</div><div class="actions"><button class="secondary" id="uninstallModelBtn" type="button">Uninstall downloaded AI model</button></div><p class="hint" style="margin:10px 0 0">Uninstalling clears only storage reserved for this app's voice models. It does not remove your recordings or other browser data.</p></section>
+<section class="panel" style="margin-top:16px" id="aiInstaller">
+ <div class="installer-head"><div><h2>AI model installer</h2><p class="hint" style="margin-bottom:0">Install and manage the voice-conversion model in this browser.</p></div><span class="install-state" id="installState"><i class="state-dot" id="installDot"></i><span id="installStateText">Not installed</span></span></div>
+ <div class="install-meter" role="progressbar" aria-label="AI model installation progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="installProgress"><div class="install-fill" id="installFill"></div></div>
+ <div class="install-meta"><span id="installProgressText">0% complete</span><span id="installSizeText">0 MB / Model size unknown</span></div>
+ <div class="install-details"><div class="install-detail"><small>Model</small><strong id="installModelName">Not configured</strong></div><div class="install-detail"><small>Version</small><strong id="installVersion">—</strong></div><div class="install-detail"><small>Storage used</small><strong id="installStorage">0 MB</strong></div></div>
+ <div class="actions"><button class="primary" id="installModelBtn" type="button">Install AI model</button><button class="secondary" id="uninstallModelBtn" type="button">Uninstall AI model</button></div>
+ <div id="modelStorageStatus" class="status" aria-live="polite">Installer interface is ready. The actual AI model download source and conversion engine have not been connected yet, so installation cannot start in this build.</div>
+ <p class="hint" style="margin:10px 0 0">Progress and model size will become live when the real model files are connected. No fake download progress is shown. Uninstalling clears only storage reserved for this app's voice models.</p>
+ </section>
 <section class="panel" style="margin-top:16px"><h2>3. Processed result</h2><p class="hint">Your processed audio is created locally in this browser. No upload or backend.</p><audio id="resultAudio" controls hidden></audio><div id="resultStatus" class="status">No processed audio yet.</div><div class="note"><b>Browser-only mode:</b> Audio is processed locally with the Web Audio API. The browser applies resonance shaping, tone filters, gentle saturation and compression. This can make recordings sound more consistent, but ordinary browser audio systems cannot fully replace vocal identity or guarantee one identical voice while preserving every accent and vocal nuance.</div></section>
 <footer><span>Ikirumi Stuff · Voice Lab</span><a href="../">Back to project library ↗</a></footer>
 </main>
@@ -178,9 +198,36 @@ convert.addEventListener('click',async()=>{
   status.className='status error';status.textContent='Could not process this audio: '+(error&&error.message?error.message:'unsupported audio format');
  }finally{if(context)await context.close();convert.disabled=false}
 });
-// Model storage cleanup is scoped to names reserved for this app's future model loader.
+// Installer UI: show honest status until a real model URL and inference engine are configured.
+const installModelBtn=document.querySelector('#installModelBtn');
+const installStateText=document.querySelector('#installStateText');
+const installDot=document.querySelector('#installDot');
+const installFill=document.querySelector('#installFill');
+const installProgress=document.querySelector('#installProgress');
+const installProgressText=document.querySelector('#installProgressText');
+const installSizeText=document.querySelector('#installSizeText');
+const installModelName=document.querySelector('#installModelName');
+const installVersion=document.querySelector('#installVersion');
+const installStorage=document.querySelector('#installStorage');
 const uninstallModelBtn=document.querySelector('#uninstallModelBtn');
 const modelStorageStatus=document.querySelector('#modelStorageStatus');
+function setInstallState(state, message){
+ installStateText.textContent=state;
+ installDot.style.background=state==='Installed'?'var(--mint)':state==='Installing'?'#e8bd67':state==='Error'?'#ff8d8d':'#7c8798';
+ modelStorageStatus.className='status'+(state==='Installed'?' ok':state==='Error'?' error':'');
+ if(message)modelStorageStatus.textContent=message;
+}
+installModelBtn.addEventListener('click',()=>{
+ setInstallState('Error','Cannot start installation yet: this project does not have a real AI model download URL or browser conversion engine configured. The installer is ready for those pieces, but no model has been downloaded.');
+ installProgress.setAttribute('aria-valuenow','0');
+ installFill.style.width='0%';
+ installProgressText.textContent='0% complete';
+ installSizeText.textContent='0 MB / Model size unknown';
+ installModelName.textContent='Not configured';
+ installVersion.textContent='—';
+ installStorage.textContent='0 MB';
+});
+ // Model storage cleanup is scoped to names reserved for this app's future model loader.
 uninstallModelBtn.addEventListener('click',async()=>{
  if(!window.confirm('Uninstall any AI voice model saved by this site on this browser? Your recordings will not be deleted.'))return;
  uninstallModelBtn.disabled=true;modelStorageStatus.className='status';modelStorageStatus.textContent='Checking saved model storage…';
