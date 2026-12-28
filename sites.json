@@ -1,10 +1,11 @@
 {
-  "version": 41,
+  "version": 42,
   "files": [],
   "sites": [
     "HTML-Viewer",
     "Chroma-Key-Studio",
     "Drawing-Studio",
-    "Image-Warp"
+    "Image-Warp",
+    "Voice-Changer"
   ]
 }
