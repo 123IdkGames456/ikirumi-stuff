@@ -1,35 +1,10 @@
 {
-  "version": 40,
+  "version": 41,
   "files": [],
   "sites": [
-    "Natural-TTS",
-    "Drift-District",
     "HTML-Viewer",
-    "BeamNG-Mod-Maker",
-    "GTA6-Map",
-    "PointForge-3D",
-    "RoomTrace-3D",
-    "sites/Prompt3D-AI",
-    "10X-Arcade",
-    "Ikirumi-3D-Forge",
-    "SymbolCodec",
-    "sites/Anime-AI-Studio",
     "Chroma-Key-Studio",
     "Drawing-Studio",
-    "Character-Creator",
-    "Comic-Studio",
-    "CarForge",
-    "Image-Warp",
-    "UI-Forge",
-    "Image-Editor",
-    "Image-Positioner",
-    "Unity-WebGL-Player",
-    "Emulator-Gallery",
-    "3D-Code-Importer",
-    "sites/Local-AI-Chat",
-    "sites/Website-Studio",
-    "Outline-Workshop",
-    "sites/Drone-Simulator",
-    "sites/image-to-3d"
+    "Image-Warp"
   ]
 }
