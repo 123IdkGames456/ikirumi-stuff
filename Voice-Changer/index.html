@@ -143,13 +143,21 @@ convert.addEventListener('click',async()=>{
   const offline=new OfflineCtx(input.numberOfChannels,input.length,input.sampleRate);
   const source=offline.createBufferSource();source.buffer=input;
 
-  // Browser-only resonance shaping: consistent tone treatment, not AI voice conversion.
-  const hp=offline.createBiquadFilter();hp.type='highpass';hp.frequency.value=voice==='deep'?58:82;hp.Q.value=0.55;
-  const low=offline.createBiquadFilter();low.type='lowshelf';low.frequency.value=voice==='deep'?190:voice==='feminine'?240:205;low.gain.value=(voice==='deep'?5.5:voice==='feminine'?-3.5:2.5)*amount;
-  const formant1=offline.createBiquadFilter();formant1.type='peaking';formant1.frequency.value=voice==='deep'?520:voice==='feminine'?760:650;formant1.Q.value=1;formant1.gain.value=(voice==='deep'?3.5:2.8)*amount;
-  const formant2=offline.createBiquadFilter();formant2.type='peaking';formant2.frequency.value=voice==='deep'?1450:voice==='feminine'?2050:1750;formant2.Q.value=1.15;formant2.gain.value=(voice==='deep'?-3.5:4.5)*amount;
-  const presence=offline.createBiquadFilter();presence.type='peaking';presence.frequency.value=voice==='deep'?2850:voice==='feminine'?3600:3150;presence.Q.value=1;presence.gain.value=(voice==='deep'?-3:3.2)*amount;
-  const air=offline.createBiquadFilter();air.type='highshelf';air.frequency.value=6800;air.gain.value=(voice==='deep'?-4:2)*amount;
+  // Distinct browser-native tone profiles. These reshape timbre; they do not replace vocal identity.
+  const profiles={
+   neutral:{hp:80,lowHz:210,lowDb:1, f1:650,f1Db:1.5,f2:1650,f2Db:1,pres:3000,presDb:1,air:1},
+   feminine:{hp:115,lowHz:230,lowDb:-6,f1:850,f1Db:5.5,f2:2350,f2Db:6,pres:3900,presDb:5,air:5},
+   masculine:{hp:65,lowHz:180,lowDb:5.5,f1:480,f1Db:4.5,f2:1250,f2Db:-2,pres:2600,presDb:-1,air:-2},
+   androgynous:{hp:95,lowHz:220,lowDb:-1,f1:720,f1Db:3.5,f2:1950,f2Db:3,pres:3400,presDb:2.5,air:3},
+   deep:{hp:48,lowHz:155,lowDb:8,f1:390,f1Db:6,f2:1050,f2Db:-5,pres:2300,presDb:-5,air:-6}
+  };
+  const p=profiles[voice]||profiles.neutral;
+  const hp=offline.createBiquadFilter();hp.type='highpass';hp.frequency.value=p.hp;hp.Q.value=0.7;
+  const low=offline.createBiquadFilter();low.type='lowshelf';low.frequency.value=p.lowHz;low.gain.value=p.lowDb*amount;
+  const formant1=offline.createBiquadFilter();formant1.type='peaking';formant1.frequency.value=p.f1;formant1.Q.value=1.1;formant1.gain.value=p.f1Db*amount;
+  const formant2=offline.createBiquadFilter();formant2.type='peaking';formant2.frequency.value=p.f2;formant2.Q.value=1.2;formant2.gain.value=p.f2Db*amount;
+  const presence=offline.createBiquadFilter();presence.type='peaking';presence.frequency.value=p.pres;presence.Q.value=1.15;presence.gain.value=p.presDb*amount;
+  const air=offline.createBiquadFilter();air.type='highshelf';air.frequency.value=6500;air.gain.value=p.air*amount;
   const shaper=offline.createWaveShaper();const curve=new Float32Array(2048);
   const drive=strength==='strong'?1.8:strength==='natural'?1.12:1.4;
   for(let i=0;i<curve.length;i++){const x=(i*2)/(curve.length-1)-1;curve[i]=Math.tanh(x*drive)/Math.tanh(drive);}
