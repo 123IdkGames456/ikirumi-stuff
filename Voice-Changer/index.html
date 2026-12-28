@@ -42,7 +42,7 @@ button:focus-visible,select:focus-visible,.drop:focus-visible{outline:2px solid 
 <button class="primary" id="convertBtn" style="width:100%;margin-top:20px" disabled>Apply voice effect →</button>
 <div id="convertStatus" class="status" aria-live="polite">Add audio to prepare a local effect.</div>
 </section></div>
-<section class="panel" style="margin-top:16px"><h2>3. Processed result</h2><p class="hint">Your processed audio is created locally in this browser. No upload or backend.</p><audio id="resultAudio" controls hidden></audio><div id="resultStatus" class="status">No processed audio yet.</div><div class="note"><b>Browser-only mode:</b> Audio is processed locally with the Web Audio API. The effect reshapes tone while keeping the original timing and pitch. It cannot create a completely new shared vocal identity or perfectly preserve every voice characteristic.</div></section>
+<section class="panel" style="margin-top:16px"><h2>3. Processed result</h2><p class="hint">Your processed audio is created locally in this browser. No upload or backend.</p><audio id="resultAudio" controls hidden></audio><div id="resultStatus" class="status">No processed audio yet.</div><div class="note"><b>Browser-only mode:</b> Audio is processed locally with the Web Audio API. The browser applies resonance shaping, tone filters, gentle saturation and compression. This can make recordings sound more consistent, but ordinary browser audio systems cannot fully replace vocal identity or guarantee one identical voice while preserving every accent and vocal nuance.</div></section>
 <footer><span>Ikirumi Stuff · Voice Lab</span><a href="../">Back to project library ↗</a></footer>
 </main>
 <script>
@@ -100,35 +100,46 @@ stopBtn.addEventListener('click',()=>{if(recorder&&recorder.state!=='inactive')r
 window.addEventListener('pagehide',()=>{if(stream)stream.getTracks().forEach(track=>track.stop())});
 convert.addEventListener('click',async()=>{
  if(!selectedFile)return;
- convert.disabled=true;status.className='status';status.textContent='Processing audio locally in your browser…';
+ convert.disabled=true;status.className='status';status.textContent='Building the shared tone locally…';
  let context;
  try{
   const AudioCtx=window.AudioContext||window.webkitAudioContext;
-  if(!AudioCtx)throw new Error('Web Audio API is not supported. Try an updated browser.');
+  const OfflineCtx=window.OfflineAudioContext||window.webkitOfflineAudioContext;
+  if(!AudioCtx||!OfflineCtx)throw new Error('This browser does not support the required Web Audio features. Try a recent Safari, Chrome, Edge or Firefox.');
   context=new AudioCtx();
   const input=await context.decodeAudioData(await selectedFile.arrayBuffer());
   const voice=document.querySelector('#voice').value;
   const strength=document.querySelector('#strength').value;
   const preserve=document.querySelector('#preserve').value;
-  const amount=strength==='natural'?0.55:strength==='strong'?1.35:0.9;
-  const offline=new OfflineAudioContext(input.numberOfChannels,input.length,input.sampleRate);
+  const amount=strength==='natural'?0.65:strength==='strong'?1.2:0.9;
+  const offline=new OfflineCtx(input.numberOfChannels,input.length,input.sampleRate);
   const source=offline.createBufferSource();source.buffer=input;
-  const high=offline.createBiquadFilter();high.type='highpass';high.frequency.value=voice==='deep'?65:90;
-  const body=offline.createBiquadFilter();body.type='peaking';body.frequency.value=voice==='deep'?180:voice==='feminine'?260:voice==='masculine'?145:210;body.Q.value=0.85;body.gain.value=(voice==='deep'?2.5:voice==='feminine'?1.8:voice==='masculine'?1.4:1.1)*amount;
-  const presence=offline.createBiquadFilter();presence.type='peaking';presence.frequency.value=voice==='feminine'?3100:voice==='deep'?1900:2500;presence.Q.value=1.05;presence.gain.value=(voice==='deep'?-1.5:1.2)*amount;
-  const air=offline.createBiquadFilter();air.type='highshelf';air.frequency.value=6500;air.gain.value=(voice==='deep'?-1.5:1.0)*amount;
-  const compressor=offline.createDynamicsCompressor();compressor.threshold.value=-20;compressor.knee.value=18;compressor.ratio.value=preserve==='max'?2:2.8;compressor.attack.value=0.008;compressor.release.value=0.16;
-  source.connect(high);high.connect(body);body.connect(presence);presence.connect(air);air.connect(compressor);compressor.connect(offline.destination);
-  source.start(0);
+
+  // Browser-only resonance shaping: consistent tone treatment, not AI voice conversion.
+  const hp=offline.createBiquadFilter();hp.type='highpass';hp.frequency.value=voice==='deep'?58:82;hp.Q.value=0.55;
+  const low=offline.createBiquadFilter();low.type='lowshelf';low.frequency.value=voice==='deep'?190:voice==='feminine'?240:205;low.gain.value=(voice==='deep'?2.8:voice==='feminine'?-0.8:0.8)*amount;
+  const formant1=offline.createBiquadFilter();formant1.type='peaking';formant1.frequency.value=voice==='deep'?520:voice==='feminine'?760:650;formant1.Q.value=1;formant1.gain.value=(voice==='deep'?1.5:1)*amount;
+  const formant2=offline.createBiquadFilter();formant2.type='peaking';formant2.frequency.value=voice==='deep'?1450:voice==='feminine'?2050:1750;formant2.Q.value=1.15;formant2.gain.value=(voice==='deep'?-1.2:1.6)*amount;
+  const presence=offline.createBiquadFilter();presence.type='peaking';presence.frequency.value=voice==='deep'?2850:voice==='feminine'?3600:3150;presence.Q.value=1;presence.gain.value=(voice==='deep'?-1:0.9)*amount;
+  const air=offline.createBiquadFilter();air.type='highshelf';air.frequency.value=6800;air.gain.value=(voice==='deep'?-2:0.5)*amount;
+  const shaper=offline.createWaveShaper();const curve=new Float32Array(2048);
+  const drive=strength==='strong'?1.8:strength==='natural'?1.12:1.4;
+  for(let i=0;i<curve.length;i++){const x=(i*2)/(curve.length-1)-1;curve[i]=Math.tanh(x*drive)/Math.tanh(drive);}
+  shaper.curve=curve;shaper.oversample='4x';
+  const compressor=offline.createDynamicsCompressor();compressor.threshold.value=-23;compressor.knee.value=20;compressor.ratio.value=preserve==='max'?2.2:3;compressor.attack.value=0.006;compressor.release.value=0.18;
+  const output=offline.createGain();output.gain.value=0.92;
+  source.connect(hp);hp.connect(low);low.connect(formant1);formant1.connect(formant2);formant2.connect(presence);presence.connect(air);air.connect(shaper);shaper.connect(compressor);compressor.connect(output);output.connect(offline.destination);
+  source.start(0);status.textContent='Rendering audio locally… keep this tab open.';
   const rendered=await offline.startRendering();
   const blob=new Blob([audioBufferToWav(rendered)],{type:'audio/wav'});
   const result=document.querySelector('#resultAudio');
   if(result.dataset.objectUrl)URL.revokeObjectURL(result.dataset.objectUrl);
   const url=URL.createObjectURL(blob);result.dataset.objectUrl=url;result.src=url;result.hidden=false;
-  document.querySelector('#resultStatus').textContent='Processed locally · WAV audio · original duration and pitch retained.';
-  status.className='status ok';status.textContent='Done — processed on this device. No server or upload used.';
- }catch(error){status.className='status error';status.textContent='Could not process this audio: '+error.message;}
- finally{if(context)await context.close();convert.disabled=false}
+  document.querySelector('#resultStatus').textContent='Processed locally · WAV · original timing and pitch retained.';
+  status.className='status ok';status.textContent='Finished on this device. No server, backend or AI used.';
+ }catch(error){
+  status.className='status error';status.textContent='Could not process this audio: '+(error&&error.message?error.message:'unsupported audio format');
+ }finally{if(context)await context.close();convert.disabled=false}
 });
 function audioBufferToWav(buffer){
  const channels=buffer.numberOfChannels,samples=buffer.length,bytesPerSample=2;
