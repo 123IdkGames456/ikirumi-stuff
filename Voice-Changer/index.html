@@ -47,11 +47,66 @@ button:focus-visible,select:focus-visible,.drop:focus-visible{outline:2px solid 
 </main>
 <script>
 const fileInput=document.querySelector('#audioFile'),preview=document.querySelector('#audioPreview'),info=document.querySelector('#audioInfo'),convert=document.querySelector('#convertBtn'),status=document.querySelector('#convertStatus');
+const recordBtn=document.querySelector('#recordBtn'),stopBtn=document.querySelector('#stopBtn');
 let selectedFile=null,recorder=null,chunks=[],stream=null;
-function useFile(file){if(!file)return;if(!file.type.startsWith('audio/')){info.textContent='Please choose an audio file.';return}selectedFile=file;preview.src=URL.createObjectURL(file);preview.hidden=false;info.textContent=file.name+' · '+(file.size/1024/1024).toFixed(2)+' MB';convert.disabled=false;status.textContent='Audio ready. A conversion service is still required to process it.'}
+function useFile(file){
+ if(!file)return;
+ if(!file.type.startsWith('audio/')){info.textContent='Please choose an audio file.';info.className='status error';return}
+ selectedFile=file;preview.src=URL.createObjectURL(file);preview.hidden=false;
+ info.textContent=file.name+' · '+(file.size/1024/1024).toFixed(2)+' MB';info.className='status ok';
+ convert.disabled=false;status.textContent='Audio ready. A conversion service is still required to process it.';
+}
+function explainMicError(error){
+ const name=error&&error.name||'';
+ if(!window.isSecureContext)return 'Microphone access requires a secure HTTPS website (or localhost). Open this page using its HTTPS address, not a file:// link or an insecure preview.';
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return 'This browser does not provide microphone access here. Update your browser and open this page in Safari, Chrome, Edge or Firefox over HTTPS.';
+ if(name==='NotAllowedError'||name==='SecurityError')return 'Microphone permission was blocked. Allow microphone access for this website in your browser and device settings, then reload the page and try again.';
+ if(name==='NotFoundError'||name==='DevicesNotFoundError')return 'No microphone was found. Connect or enable a microphone, then try again.';
+ if(name==='NotReadableError'||name==='TrackStartError')return 'The microphone is busy or unavailable. Close other apps using it, check device settings, and try again.';
+ if(name==='OverconstrainedError')return 'The selected microphone cannot meet this browser’s audio settings. Try another microphone.';
+ return 'Could not start the microphone ('+(name||'unknown error')+'). Check site and device microphone settings, then try again.';
+}
 fileInput.addEventListener('change',e=>useFile(e.target.files[0]));
 document.querySelector('.drop').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fileInput.click()}});
-document.querySelector('#recordBtn').addEventListener('click',async()=>{try{stream=await navigator.mediaDevices.getUserMedia({audio:true});chunks=[];recorder=new MediaRecorder(stream);recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};recorder.onstop=()=>{const blob=new Blob(chunks,{type:recorder.mimeType||'audio/webm'});useFile(new File([blob],'microphone-recording.webm',{type:blob.type}));stream.getTracks().forEach(t=>t.stop())};recorder.start();document.querySelector('#recordBtn').disabled=true;document.querySelector('#stopBtn').disabled=false;info.textContent='Recording…';}catch(e){info.textContent='Microphone unavailable or permission was not granted.'}});
-document.querySelector('#stopBtn').addEventListener('click',()=>{if(recorder&&recorder.state!=='inactive'){recorder.stop();document.querySelector('#recordBtn').disabled=false;document.querySelector('#stopBtn').disabled=true}});
-convert.addEventListener('click',async()=>{if(!selectedFile)return;convert.disabled=true;status.className='status';status.textContent='Checking for the voice-conversion service…';try{const data=new FormData();data.append('audio',selectedFile);data.append('voice',document.querySelector('#voice').value);data.append('strength',document.querySelector('#strength').value);data.append('preserve',document.querySelector('#preserve').value);const response=await fetch('/api/voice-convert',{method:'POST',body:data});if(!response.ok)throw new Error('The conversion service is not configured yet (HTTP '+response.status+').');const blob=await response.blob();if(!blob.type.startsWith('audio/'))throw new Error('The service did not return an audio file.');const result=document.querySelector('#resultAudio');result.src=URL.createObjectURL(blob);result.hidden=false;document.querySelector('#resultStatus').textContent='Conversion complete.';status.className='status ok';status.textContent='Voice converted successfully.';}catch(error){status.className='status error';status.textContent=error.message.includes('Failed to fetch')?'No conversion backend is connected yet. The recording stays on this page; nothing was uploaded.':error.message;}finally{convert.disabled=false}});
+recordBtn.addEventListener('click',async()=>{
+ info.className='status';info.textContent='Checking microphone access…';
+ if(!window.isSecureContext){info.className='status error';info.textContent=explainMicError({name:'SecurityError'});return}
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){info.className='status error';info.textContent=explainMicError({name:'UnsupportedError'});return}
+ if(!window.MediaRecorder){info.className='status error';info.textContent='This browser can access a microphone but does not support audio recording. Please update your browser or use a supported browser.';return}
+ try{
+  // Calling getUserMedia directly from this button action triggers the browser permission flow.
+  stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+  chunks=[];
+  const types=['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg;codecs=opus'];
+  const mimeType=types.find(type=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(type));
+  recorder=mimeType?new MediaRecorder(stream,{mimeType}):new MediaRecorder(stream);
+  recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+  recorder.onerror=()=>{info.className='status error';info.textContent='The browser reported a recording error. Please try again.';};
+  recorder.onstop=()=>{
+   const type=recorder.mimeType||chunks[0]?.type||'audio/webm';
+   const blob=new Blob(chunks,{type});
+   if(blob.size)useFile(new File([blob],'microphone-recording.'+(type.includes('mp4')?'m4a':type.includes('ogg')?'ogg':'webm'),{type}));
+   else{info.className='status error';info.textContent='No audio was captured. Check your microphone and try again.'}
+   if(stream)stream.getTracks().forEach(track=>track.stop());
+   stream=null;recordBtn.disabled=false;stopBtn.disabled=true;
+  };
+  recorder.start();recordBtn.disabled=true;stopBtn.disabled=false;info.textContent='Recording… Press Stop when finished.';
+ }catch(error){
+  if(stream)stream.getTracks().forEach(track=>track.stop());stream=null;
+  info.className='status error';info.textContent=explainMicError(error);
+ }
+});
+stopBtn.addEventListener('click',()=>{if(recorder&&recorder.state!=='inactive')recorder.stop()});
+window.addEventListener('pagehide',()=>{if(stream)stream.getTracks().forEach(track=>track.stop())});
+convert.addEventListener('click',async()=>{
+ if(!selectedFile)return;convert.disabled=true;status.className='status';status.textContent='Checking for the voice-conversion service…';
+ try{
+  const data=new FormData();data.append('audio',selectedFile);data.append('voice',document.querySelector('#voice').value);data.append('strength',document.querySelector('#strength').value);data.append('preserve',document.querySelector('#preserve').value);
+  const response=await fetch('/api/voice-convert',{method:'POST',body:data});
+  if(!response.ok)throw new Error('The conversion service is not configured yet (HTTP '+response.status+').');
+  const blob=await response.blob();if(!blob.type.startsWith('audio/'))throw new Error('The service did not return an audio file.');
+  const result=document.querySelector('#resultAudio');result.src=URL.createObjectURL(blob);result.hidden=false;document.querySelector('#resultStatus').textContent='Conversion complete.';status.className='status ok';status.textContent='Voice converted successfully.';
+ }catch(error){status.className='status error';status.textContent=error.message.includes('Failed to fetch')?'No conversion backend is connected yet. The recording stays on this page; nothing was uploaded.':error.message;}
+ finally{convert.disabled=false}
+});
 </script></body></html>
