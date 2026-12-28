@@ -139,17 +139,17 @@ convert.addEventListener('click',async()=>{
   const voice=document.querySelector('#voice').value;
   const strength=document.querySelector('#strength').value;
   const preserve=document.querySelector('#preserve').value;
-  const amount=strength==='natural'?0.65:strength==='strong'?1.2:0.9;
+  const amount=strength==='natural'?1.1:strength==='strong'?2.4:1.7;
   const offline=new OfflineCtx(input.numberOfChannels,input.length,input.sampleRate);
   const source=offline.createBufferSource();source.buffer=input;
 
   // Browser-only resonance shaping: consistent tone treatment, not AI voice conversion.
   const hp=offline.createBiquadFilter();hp.type='highpass';hp.frequency.value=voice==='deep'?58:82;hp.Q.value=0.55;
-  const low=offline.createBiquadFilter();low.type='lowshelf';low.frequency.value=voice==='deep'?190:voice==='feminine'?240:205;low.gain.value=(voice==='deep'?2.8:voice==='feminine'?-0.8:0.8)*amount;
-  const formant1=offline.createBiquadFilter();formant1.type='peaking';formant1.frequency.value=voice==='deep'?520:voice==='feminine'?760:650;formant1.Q.value=1;formant1.gain.value=(voice==='deep'?1.5:1)*amount;
-  const formant2=offline.createBiquadFilter();formant2.type='peaking';formant2.frequency.value=voice==='deep'?1450:voice==='feminine'?2050:1750;formant2.Q.value=1.15;formant2.gain.value=(voice==='deep'?-1.2:1.6)*amount;
-  const presence=offline.createBiquadFilter();presence.type='peaking';presence.frequency.value=voice==='deep'?2850:voice==='feminine'?3600:3150;presence.Q.value=1;presence.gain.value=(voice==='deep'?-1:0.9)*amount;
-  const air=offline.createBiquadFilter();air.type='highshelf';air.frequency.value=6800;air.gain.value=(voice==='deep'?-2:0.5)*amount;
+  const low=offline.createBiquadFilter();low.type='lowshelf';low.frequency.value=voice==='deep'?190:voice==='feminine'?240:205;low.gain.value=(voice==='deep'?5.5:voice==='feminine'?-3.5:2.5)*amount;
+  const formant1=offline.createBiquadFilter();formant1.type='peaking';formant1.frequency.value=voice==='deep'?520:voice==='feminine'?760:650;formant1.Q.value=1;formant1.gain.value=(voice==='deep'?3.5:2.8)*amount;
+  const formant2=offline.createBiquadFilter();formant2.type='peaking';formant2.frequency.value=voice==='deep'?1450:voice==='feminine'?2050:1750;formant2.Q.value=1.15;formant2.gain.value=(voice==='deep'?-3.5:4.5)*amount;
+  const presence=offline.createBiquadFilter();presence.type='peaking';presence.frequency.value=voice==='deep'?2850:voice==='feminine'?3600:3150;presence.Q.value=1;presence.gain.value=(voice==='deep'?-3:3.2)*amount;
+  const air=offline.createBiquadFilter();air.type='highshelf';air.frequency.value=6800;air.gain.value=(voice==='deep'?-4:2)*amount;
   const shaper=offline.createWaveShaper();const curve=new Float32Array(2048);
   const drive=strength==='strong'?1.8:strength==='natural'?1.12:1.4;
   for(let i=0;i<curve.length;i++){const x=(i*2)/(curve.length-1)-1;curve[i]=Math.tanh(x*drive)/Math.tanh(drive);}
