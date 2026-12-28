@@ -32,6 +32,7 @@ button:focus-visible,select:focus-visible,.drop:focus-visible{outline:2px solid 
 <div class="layout">
 <section class="panel"><h2>1. Add your audio</h2><p class="hint">Upload a recording or capture a short microphone sample.</p>
 <label class="drop" for="audioFile" tabindex="0"><div style="font-size:26px">⇧</div><strong>Choose an audio file</strong><small>WAV, MP3, M4A, OGG or WebM</small></label><input id="audioFile" type="file" accept="audio/*" hidden>
+<label for="microphoneSelect">Microphone device</label><div class="actions" style="margin-top:0"><select id="microphoneSelect" aria-label="Choose microphone"><option value="">Default microphone (browser choice)</option></select><button class="secondary" id="refreshMicsBtn" type="button">Find microphones</button></div><p class="hint" style="margin-top:8px">Choose the exact microphone before recording. Device names may appear only after permission is granted.</p>
 <div class="actions"><button class="record" id="recordBtn">● Start recording</button><button class="secondary" id="stopBtn" disabled>Stop</button></div>
 <audio id="audioPreview" controls hidden></audio><div id="audioInfo" class="status" aria-live="polite">No audio added yet.</div>
 </section>
@@ -49,6 +50,30 @@ button:focus-visible,select:focus-visible,.drop:focus-visible{outline:2px solid 
 const fileInput=document.querySelector('#audioFile'),preview=document.querySelector('#audioPreview'),info=document.querySelector('#audioInfo'),convert=document.querySelector('#convertBtn'),status=document.querySelector('#convertStatus');
 const recordBtn=document.querySelector('#recordBtn'),stopBtn=document.querySelector('#stopBtn');
 let selectedFile=null,recorder=null,chunks=[],stream=null;
+const microphoneSelect=document.querySelector('#microphoneSelect');
+const refreshMicsBtn=document.querySelector('#refreshMicsBtn');
+const savedMicKey='ikirumiVoiceChangerMicrophone';
+try{microphoneSelect.value=localStorage.getItem(savedMicKey)||''}catch(e){}
+microphoneSelect.addEventListener('change',()=>{try{localStorage.setItem(savedMicKey,microphoneSelect.value)}catch(e){}});
+async function refreshMicrophones(){
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){info.className='status error';info.textContent='Microphone selection needs browser microphone support over HTTPS.';return}
+ refreshMicsBtn.disabled=true;info.className='status';info.textContent='Requesting microphone access so device names can be shown…';
+ let temp;
+ try{
+  temp=await navigator.mediaDevices.getUserMedia({audio:true});
+  const devices=await navigator.mediaDevices.enumerateDevices();
+  const mics=devices.filter(d=>d.kind==='audioinput');
+  const previous=microphoneSelect.value||(()=>{try{return localStorage.getItem(savedMicKey)||''}catch(e){return ''}})();
+  microphoneSelect.replaceChildren(new Option('Default microphone (browser choice)',''));
+  mics.forEach((d,i)=>microphoneSelect.add(new Option(d.label||('Microphone '+(i+1)),d.deviceId)));
+  if(previous&&mics.some(d=>d.deviceId===previous))microphoneSelect.value=previous;
+  else if(previous){microphoneSelect.value='';try{localStorage.removeItem(savedMicKey)}catch(e){}}
+  info.className='status ok';info.textContent=mics.length+' microphone device(s) found. Select one, then press Start recording.';
+ }catch(error){info.className='status error';info.textContent=explainMicError(error)}
+ finally{if(temp)temp.getTracks().forEach(t=>t.stop());refreshMicsBtn.disabled=false}
+}
+refreshMicsBtn.addEventListener('click',refreshMicrophones);
+
 function useFile(file){
  if(!file)return;
  if(!file.type.startsWith('audio/')){info.textContent='Please choose an audio file.';info.className='status error';return}
@@ -75,7 +100,10 @@ recordBtn.addEventListener('click',async()=>{
  if(!window.MediaRecorder){info.className='status error';info.textContent='This browser can access a microphone but does not support audio recording. Please update your browser or use a supported browser.';return}
  try{
   // Calling getUserMedia directly from this button action triggers the browser permission flow.
-  stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+  const selectedDevice=microphoneSelect.value;
+  const audioConstraints={echoCancellation:true,noiseSuppression:true,autoGainControl:true};
+  if(selectedDevice)audioConstraints.deviceId={exact:selectedDevice};
+  stream=await navigator.mediaDevices.getUserMedia({audio:audioConstraints});
   chunks=[];
   const types=['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg;codecs=opus'];
   const mimeType=types.find(type=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(type));
