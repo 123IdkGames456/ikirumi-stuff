@@ -63,6 +63,10 @@ button:focus-visible,select:focus-visible,.drop:focus-visible{outline:2px solid 
  <div class="actions"><button class="primary" id="installModelBtn" type="button">Install AI model</button><button class="secondary" id="uninstallModelBtn" type="button">Uninstall AI model</button></div>
  <div id="modelStorageStatus" class="status" aria-live="polite">Installer interface is ready. The actual AI model download source and conversion engine have not been connected yet, so installation cannot start in this build.</div>
  <p class="hint" style="margin:10px 0 0">Progress and model size will become live when the real model files are connected. No fake download progress is shown. Uninstalling clears only storage reserved for this app's voice models.</p>
+ <div class="note" style="margin-top:14px"><b>AI voice conversion setup:</b> The two shared RVC support models total roughly 756 MB. They are downloaded to this browser only. You must also provide an RVC v2 (768-dimension) target voice model that you have permission to use. The support models are distributed under their upstream repository's GPL-3.0 license.</div>
+ <label for="targetModelFile">Your target voice model (.onnx)</label><input id="targetModelFile" type="file" accept=".onnx,application/octet-stream" style="width:100%;padding:10px;background:#111722;border:1px solid var(--line);border-radius:10px;color:var(--text)">
+ <div class="actions"><button class="primary" id="aiConvertBtn" type="button" disabled>Convert with AI →</button></div>
+ <div id="aiConvertStatus" class="status" aria-live="polite">Install the support models and select an authorized RVC v2 .onnx voice model to enable AI conversion.</div>
  </section>
 <section class="panel" style="margin-top:16px"><h2>3. Processed result</h2><p class="hint">Your processed audio is created locally in this browser. No upload or backend.</p><audio id="resultAudio" controls hidden></audio><div id="resultStatus" class="status">No processed audio yet.</div><div class="note"><b>Browser-only mode:</b> Audio is processed locally with the Web Audio API. The browser applies resonance shaping, tone filters, gentle saturation and compression. This can make recordings sound more consistent, but ordinary browser audio systems cannot fully replace vocal identity or guarantee one identical voice while preserving every accent and vocal nuance.</div></section>
 <footer><span>Ikirumi Stuff · Voice Lab</span><a href="../">Back to project library ↗</a></footer>
@@ -198,7 +202,7 @@ convert.addEventListener('click',async()=>{
   status.className='status error';status.textContent='Could not process this audio: '+(error&&error.message?error.message:'unsupported audio format');
  }finally{if(context)await context.close();convert.disabled=false}
 });
-// Installer UI: show honest status until a real model URL and inference engine are configured.
+// Browser-only RVC model installer and conversion engine.
 const installModelBtn=document.querySelector('#installModelBtn');
 const installStateText=document.querySelector('#installStateText');
 const installDot=document.querySelector('#installDot');
@@ -211,47 +215,127 @@ const installVersion=document.querySelector('#installVersion');
 const installStorage=document.querySelector('#installStorage');
 const uninstallModelBtn=document.querySelector('#uninstallModelBtn');
 const modelStorageStatus=document.querySelector('#modelStorageStatus');
-function setInstallState(state, message){
+const targetModelInput=document.querySelector('#targetModelFile');
+const aiConvertBtn=document.querySelector('#aiConvertBtn');
+const aiConvertStatus=document.querySelector('#aiConvertStatus');
+const DB_NAME='ikirumi-voice-models', DB_STORE='models';
+const MODEL_SOURCES=[
+ {key:'contentVec',name:'ContentVec 768 / layer 12',file:'vec-768-layer-12.onnx',url:'https://huggingface.co/NaruseMioShirakana/MoeSS-SUBModel/resolve/main/vec-768-layer-12.onnx',size:378*1024*1024},
+ {key:'rmvpe',name:'RMVPE pitch estimator',file:'RMVPE.onnx',url:'https://huggingface.co/NaruseMioShirakana/MoeSS-SUBModel/resolve/main/RMVPE.onnx',size:362*1024*1024}
+];
+let installAbort=null, runtimeModule=null;
+function setInstallState(state,message){
  installStateText.textContent=state;
  installDot.style.background=state==='Installed'?'var(--mint)':state==='Installing'?'#e8bd67':state==='Error'?'#ff8d8d':'#7c8798';
  modelStorageStatus.className='status'+(state==='Installed'?' ok':state==='Error'?' error':'');
  if(message)modelStorageStatus.textContent=message;
 }
-installModelBtn.addEventListener('click',()=>{
- setInstallState('Error','Cannot start installation yet: this project does not have a real AI model download URL or browser conversion engine configured. The installer is ready for those pieces, but no model has been downloaded.');
- installProgress.setAttribute('aria-valuenow','0');
- installFill.style.width='0%';
- installProgressText.textContent='0% complete';
- installSizeText.textContent='0 MB / Model size unknown';
- installModelName.textContent='Not configured';
- installVersion.textContent='—';
- installStorage.textContent='0 MB';
-});
- // Model storage cleanup is scoped to names reserved for this app's future model loader.
-uninstallModelBtn.addEventListener('click',async()=>{
- if(!window.confirm('Uninstall any AI voice model saved by this site on this browser? Your recordings will not be deleted.'))return;
- uninstallModelBtn.disabled=true;modelStorageStatus.className='status';modelStorageStatus.textContent='Checking saved model storage…';
- let removed=0;const failures=[];
+function openModelDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(DB_NAME,1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains(DB_STORE))req.result.createObjectStore(DB_STORE)};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
+async function saveModel(key,blob){const db=await openModelDB();await new Promise((resolve,reject)=>{const tx=db.transaction(DB_STORE,'readwrite');tx.objectStore(DB_STORE).put(blob,key);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)});db.close()}
+async function readModel(key){const db=await openModelDB();const value=await new Promise((resolve,reject)=>{const tx=db.transaction(DB_STORE,'readonly');const req=tx.objectStore(DB_STORE).get(key);req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>reject(req.error)});db.close();return value}
+async function modelStorageBytes(){let total=0;for(const m of MODEL_SOURCES){const b=await readModel(m.key);if(b)total+=b.size}return total}
+function mb(bytes){return (bytes/1024/1024).toFixed(1)+' MB'}
+async function refreshModelUI(){
+ let count=0,bytes=0;for(const m of MODEL_SOURCES){const b=await readModel(m.key);if(b){count++;bytes+=b.size}}
+ const pct=Math.round(count/MODEL_SOURCES.length*100);
+ installFill.style.width=pct+'%';installProgress.setAttribute('aria-valuenow',String(pct));
+ installProgressText.textContent=pct+'% complete';installSizeText.textContent=mb(bytes)+' / ~740 MB';
+ installStorage.textContent=mb(bytes);installModelName.textContent=count===2?'RVC support models':count?'Partial support models':'Not installed';
+ installVersion.textContent=count===2?'ContentVec + RMVPE':'—';
+ if(count===2){setInstallState('Installed','RVC support models are saved in this browser. Select a compatible RVC v2 target voice model below to run conversion.')}
+ else if(count===1){setInstallState('Partially installed','One support model is saved. Install again to fetch the missing model.')}
+ else{setInstallState('Not installed','Install the two RVC support models. This is a large download (about 740 MB) and requires available browser storage.')}
+ aiConvertBtn.disabled=!(count===2&&targetModelInput.files&&targetModelInput.files[0]&&selectedFile);
+}
+targetModelInput.addEventListener('change',()=>{aiConvertBtn.disabled=!(targetModelInput.files[0]&&selectedFile);if(targetModelInput.files[0])aiConvertStatus.textContent='Target model selected: '+targetModelInput.files[0].name+'. Only use a voice model you have permission to use.'});
+async function fetchModelWithProgress(model,baseDone,total){
+ const response=await fetch(model.url,{signal:installAbort.signal,cache:'no-store'});
+ if(!response.ok)throw new Error('Download failed for '+model.file+' (HTTP '+response.status+').');
+ const declared=Number(response.headers.get('content-length'))||model.size;
+ let loaded=0,parts=[];
+ if(response.body&&response.body.getReader){
+  const reader=response.body.getReader();
+  while(true){const {done,value}=await reader.read();if(done)break;parts.push(value);loaded+=value.byteLength;
+   const overall=baseDone+loaded,percent=Math.min(99,Math.round(overall/total*100));
+   installFill.style.width=percent+'%';installProgress.setAttribute('aria-valuenow',String(percent));
+   installProgressText.textContent=percent+'% complete';
+   installSizeText.textContent=mb(overall)+' / ~740 MB';
+   modelStorageStatus.textContent='Downloading '+model.name+'… '+mb(loaded)+' / '+mb(declared);
+  }
+ }else{const buf=await response.arrayBuffer();parts=[new Uint8Array(buf)];loaded=buf.byteLength}
+ const blob=new Blob(parts,{type:'application/octet-stream'});
+ await saveModel(model.key,blob);
+ return blob.size;
+}
+installModelBtn.addEventListener('click',async()=>{
+ if(installAbort){installAbort.abort();installAbort=null;installModelBtn.textContent='Install AI model';return}
+ const already=await modelStorageBytes();
+ const missing=MODEL_SOURCES.filter(async m=>!(await readModel(m.key)));
+ const remaining=[];for(const m of MODEL_SOURCES)if(!(await readModel(m.key)))remaining.push(m);
+ if(!remaining.length){await refreshModelUI();return}
+ if(!window.confirm('Download the remaining RVC support models? Total download is about '+mb(remaining.reduce((n,m)=>n+m.size,0))+'. The files are stored locally in this browser.'))return;
+ installAbort=new AbortController();installModelBtn.textContent='Cancel download';installModelBtn.disabled=false;setInstallState('Installing','Preparing model downloads…');
+ let done=already;
  try{
-  if('caches' in window){
-   const names=await caches.keys();
-   for(const name of names){if(name.startsWith('ikirumi-voice-model-')){if(await caches.delete(name))removed++;}}
-  }
-  // The AI model loader should store its model in this dedicated database.
-  if(indexedDB.databases){
-   const dbs=await indexedDB.databases();
-   for(const db of dbs){if(db.name==='ikirumi-voice-models'){
-    await new Promise((resolve,reject)=>{const req=indexedDB.deleteDatabase(db.name);req.onsuccess=()=>resolve();req.onerror=()=>reject(req.error||new Error('Could not delete model database'));req.onblocked=()=>reject(new Error('Model storage is still in use by another tab. Close other tabs running this site and try again.'));});removed++;
-   }}
-  }else{
-   // Browsers without database enumeration can still delete the app's dedicated DB.
-   await new Promise((resolve,reject)=>{const req=indexedDB.deleteDatabase('ikirumi-voice-models');req.onsuccess=()=>resolve();req.onerror=()=>reject(req.error||new Error('Could not delete model database'));req.onblocked=()=>reject(new Error('Model storage is still in use by another tab. Close other tabs running this site and try again.'));});
-  }
-  modelStorageStatus.className='status ok';
-  modelStorageStatus.textContent=removed?'Removed '+removed+' app model storage item(s).':'No downloaded AI model was found in this site's reserved model storage.';
- }catch(error){modelStorageStatus.className='status error';modelStorageStatus.textContent='Could not completely uninstall model storage: '+(error&&error.message?error.message:'storage error');}
- finally{uninstallModelBtn.disabled=false;}
+  for(const model of remaining)done+=await fetchModelWithProgress(model,done,MODEL_SOURCES.reduce((n,m)=>n+m.size,0));
+  installFill.style.width='100%';installProgress.setAttribute('aria-valuenow','100');installProgressText.textContent='100% complete';
+  setInstallState('Installed','Both support models are downloaded and saved locally. Select your compatible RVC v2 target model to convert audio.');
+ }catch(error){setInstallState('Error',error.name==='AbortError'?'Download cancelled. Any completed model remains saved.':(error.message||'Model download failed. Check your connection and available storage.'))}
+ finally{installAbort=null;installModelBtn.textContent='Install AI model';await refreshModelUI()}
 });
+uninstallModelBtn.addEventListener('click',async()=>{
+ if(!window.confirm('Uninstall the RVC support models saved by this site? Your audio recordings and target model file will not be deleted.'))return;
+ uninstallModelBtn.disabled=true;
+ try{const db=await openModelDB();await new Promise((resolve,reject)=>{const tx=db.transaction(DB_STORE,'readwrite');tx.objectStore(DB_STORE).clear();tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)});db.close();setInstallState('Not installed','Saved RVC support models were removed from this browser.');}
+ catch(error){setInstallState('Error','Could not clear model storage: '+error.message)}
+ finally{uninstallModelBtn.disabled=false;await refreshModelUI()}
+});
+async function loadRvcRuntime(){
+ if(runtimeModule)return runtimeModule;
+ aiConvertStatus.textContent='Loading the browser AI engine…';
+ runtimeModule=await import('https://esm.sh/rvc-web-runtime@1.0.0?bundle');
+ return runtimeModule;
+}
+async function audioToMono16k(file){
+ const AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw new Error('Web Audio is not supported in this browser.');
+ const ac=new AC();
+ try{
+  const decoded=await ac.decodeAudioData(await file.arrayBuffer());
+  const mono=new Float32Array(decoded.length);
+  for(let c=0;c<decoded.numberOfChannels;c++){const data=decoded.getChannelData(c);for(let i=0;i<data.length;i++)mono[i]+=data[i]/decoded.numberOfChannels}
+  const Offline=window.OfflineAudioContext||window.webkitOfflineAudioContext;
+  const length=Math.ceil(decoded.duration*16000),off=new Offline(1,length,16000);
+  const buf=off.createBuffer(1,mono.length,decoded.sampleRate);buf.copyToChannel(mono,0);
+  const src=off.createBufferSource();src.buffer=buf;src.connect(off.destination);src.start(0);
+  const rendered=await off.startRendering();return rendered.getChannelData(0).slice();
+ }finally{await ac.close()}
+}
+aiConvertBtn.addEventListener('click',async()=>{
+ const target=targetModelInput.files&&targetModelInput.files[0];
+ if(!selectedFile||!target){aiConvertStatus.className='status error';aiConvertStatus.textContent='Add source audio and choose an authorized RVC v2 .onnx target model first.';return}
+ aiConvertBtn.disabled=true;aiConvertStatus.className='status';aiConvertStatus.textContent='Loading saved AI support models…';
+ try{
+  const [contentVecBlob,rmvpeBlob]=await Promise.all([readModel('contentVec'),readModel('rmvpe')]);
+  if(!contentVecBlob||!rmvpeBlob)throw new Error('Install both support models before converting.');
+  if(!window.Worker)throw new Error('This browser does not support Web Workers.');
+  const api=await loadRvcRuntime();
+  const rvc=api.createRVC();
+  const [audioData]=await Promise.all([audioToMono16k(selectedFile)]);
+  aiConvertStatus.textContent='AI conversion started. Processing stays in this browser; larger recordings may take several minutes.';
+  const modelFile=target.name.toLowerCase().endsWith('.onnx')?target:new File([target],target.name+'.onnx',{type:'application/octet-stream'});
+  const result=await api.runPipelineInWorker(rvc,{model:modelFile,contentVec:new File([contentVecBlob],'vec-768-layer-12.onnx'),rmvpe:new File([rmvpeBlob],'RMVPE.onnx')},audioData,16000,{onEvent:event=>{
+   if(event.type==='stage')aiConvertStatus.textContent='AI stage: '+event.stage.replaceAll('_',' ')+'. Keep this tab open.';
+   if(event.type==='chunk')aiConvertStatus.textContent='AI conversion: chunk '+event.current+' of '+event.total+'.';
+  }},{timeout:600000,medianFilter:true,medianFilterWindow:3});
+  if(result.state!=='success'||!result.outputWav)throw new Error(result.errorMessage||'The AI engine did not produce an audio result.');
+  const out=document.querySelector('#resultAudio');if(out.dataset.objectUrl)URL.revokeObjectURL(out.dataset.objectUrl);
+  const url=URL.createObjectURL(result.outputWav);out.dataset.objectUrl=url;out.src=url;out.hidden=false;
+  document.querySelector('#resultStatus').textContent='AI voice conversion complete · WAV · processed locally in this browser.';
+  aiConvertStatus.className='status ok';aiConvertStatus.textContent='Finished. Your audio was processed on this device; it was not uploaded to a voice server.';
+ }catch(error){aiConvertStatus.className='status error';aiConvertStatus.textContent='AI conversion could not run: '+(error&&error.message?error.message:'unknown error')+'. Check model compatibility (RVC v2, 768-dimension) and browser support.'}
+ finally{aiConvertBtn.disabled=!(targetModelInput.files[0]&&selectedFile);await refreshModelUI()}
+});
+refreshModelUI().catch(error=>setInstallState('Error','Could not read local model storage: '+error.message));
 
 function audioBufferToWav(buffer){
  const channels=buffer.numberOfChannels,samples=buffer.length,bytesPerSample=2;
